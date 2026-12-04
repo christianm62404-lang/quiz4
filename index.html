@@ -272,7 +272,7 @@ footer .mono{font-family:var(--mono)}
 <button class="guide-toggle" id="guideToggle" type="button" aria-label="Open study guide">📖 Study Guide</button>
 
 <footer class="wrap">
-  <div class="mono">OS Final review · OSTEP Ch. 36 (I/O), 37 (HDD), 38 (RAID), 39 (Files), 40 (FS Impl), 44 (SSD) · Appendix B (VMMs) · Docker · Package Managers (slides, Spinellis 2012, Duan 2024).</div>
+  <div class="mono">OS Final review · OSTEP Ch. 36 (I/O), 37 (HDD), 38 (RAID), 39 (Files), 40 (FS Impl), 44 (SSD) · Appendix B (VMMs) · Docker (Lectures 21 &amp; 21b) · Package Managers (slides, Spinellis 2012, Duan 2024).</div>
   <div style="margin-top:8px">Work the questions, reveal the worked solutions, and keep the ⚡ Cram Sheet open for the formulas and the RAID table.</div>
 </footer>
 
@@ -411,19 +411,37 @@ avg rotational delay = ½ · full rotation</div>
   ]
 },
 {
-  id:"docker", short:"Docker", tag:"Containers", title:"Docker & Containers",
-  blurb:"Containers package an app with its dependencies and run it isolated — sharing the host kernel rather than booting a guest OS. How they differ from VMs, and the image/layer/registry model.",
+  id:"docker", short:"Docker", tag:"Lectures 21 & 21b", title:"Docker & Containers",
+  blurb:"A container is a lightweight, standalone package of an app plus everything it needs, run as an isolated process on the host kernel. Know the container-vs-VM distinction, the image/Dockerfile/layer model, Compose, volumes, and why the course frames Docker as a collaboration (not deployment) tool.",
   notes:[
-    {h:"Containers vs virtual machines", html:`<ul>
-      <li>A <b>VM</b> virtualizes the <b>hardware</b> and runs a <b>full guest OS</b> (its own kernel) on a hypervisor. A <b>container</b> virtualizes the <b>operating system</b>: processes <b>share the host kernel</b> but get an isolated view (filesystem, processes, network).</li>
-      <li>So containers are <b>lighter and start in seconds</b> (no OS to boot) and pack more densely, but give <b>weaker isolation</b> than a VM (one shared kernel) and must match the host kernel. On Linux this isolation is built from <b>namespaces</b> (what a process can see) and <b>cgroups</b> (how much CPU/memory it can use).</li></ul>`},
-    {h:"Images, layers, registries", html:`<ul>
-      <li>A <b>Docker image</b> is a read-only template built from a <b>Dockerfile</b> (base image + install steps + your app). A running instance of an image is a <b>container</b>; it adds a thin writable layer on top.</li>
-      <li>Images are built in <b>layers</b> (one per Dockerfile instruction) that are <b>cached and shared</b> between images to save space and build time — the same idea package managers use when sharing libraries.</li>
-      <li>Images are pushed to and pulled from a <b>registry</b> (e.g. Docker Hub). Core commands: <code>docker build</code>, <code>docker run</code>, <code>docker pull/push</code>; <b>volumes</b> persist data outside the container's ephemeral layer.</li></ul>`},
-    {h:"Why it ties to packaging & VMMs", html:`<ul>
-      <li>Containers solve <b>dependency hell</b> by <b>shipping the app with all its dependencies</b> in the image — the package-manager lecture's motivation for <b>Flatpak / Snap / AppImage</b> and for immutable OSes (apps run in containers).</li>
-      <li>It's the same virtualization spectrum as Appendix B: a VMM gives each guest a <b>whole virtual machine</b>; a container gives each app an <b>isolated slice of one OS</b> — less overhead, less isolation.</li></ul>`}
+    {h:"What a container is (vs a VM)", html:`<ul>
+      <li>A <b>container</b> is a lightweight, standalone package bundling <b>application code + runtime + system tools + system libraries + config files</b> — everything needed to run the app. It runs as a <b>contained process</b> on the host, sharing the <b>host OS kernel</b> in an isolated user space.</li>
+      <li><b>Container vs VM:</b> a VM installs a <b>full OS</b> inside your OS (boots in minutes, GBs of RAM, hardware-level isolation). A container <b>shares your kernel</b> (starts in seconds, MBs of RAM, process/filesystem-level isolation) — no second OS to boot.</li>
+      <li>Three key characteristics: <b>resource efficiency</b> (tens of MB, faster startup), <b>isolation & security</b> (one container's failure doesn't affect others), and <b>portability</b> ("ship the environment, not just the code" — kills "it works on my machine"). Docker needs a <b>64-bit Linux</b> kernel with <b>namespaces</b> + <b>cgroups</b>.</li></ul>`},
+    {h:"The Docker vocabulary & platform", html:`<table class="tbl"><thead><tr><th>Term</th><th>What it is (analogy)</th></tr></thead><tbody>
+      <tr><td><b>Image</b></td><td>read-only template: OS + deps + app (a <i>recipe</i>)</td></tr>
+      <tr><td><b>Container</b></td><td>a running instance of an image (a <i>dish</i> from the recipe)</td></tr>
+      <tr><td><b>Dockerfile</b></td><td>text file that builds an image (the <i>recipe instructions</i>)</td></tr>
+      <tr><td><b>Docker Hub</b></td><td>public registry of images (like an <i>npm registry</i>)</td></tr>
+      <tr><td><b>Volume</b></td><td>persistent storage that survives container restarts</td></tr>
+      <tr><td><b>docker-compose</b></td><td>defines & runs multi-container setups (a <i>meal kit</i>)</td></tr></tbody></table>
+      <ul>
+      <li><b>One image → many containers</b> (like one class → many objects). The platform is <b>Docker Engine</b> (runtime), <b>Docker CLI</b>, <b>Docker Hub</b> (registry), and <b>Docker Compose</b> (multi-container orchestration).</li></ul>`},
+    {h:"Dockerfile, layers & commands", html:`<div class="codeblk">FROM node:20-alpine     # base image
+WORKDIR /app            # working dir inside container
+COPY package*.json ./   # copy deps first (for cache)
+RUN npm ci              # install dependencies
+COPY . .                # copy the rest of the app
+EXPOSE 3000             # document the app's port
+CMD ["node","server.js"]# command to start the app</div>
+      <ul>
+      <li>Each instruction is a cached <b>layer</b>. Order stable→volatile: <b>COPY package.json + RUN npm ci before COPY . .</b>, because changing one layer <b>invalidates every layer below it</b> — so dependency installs stay cached when only source changes.</li>
+      <li><b>.dockerignore</b> (works like .gitignore) excludes <code>node_modules</code>, <code>.git</code>, and <b><code>.env</code> — never bake secrets into an image</b>. Core commands: <code>docker build -t myapp .</code>, <code>docker run -p 3000:3000</code> (<b>host:container</b> port map), <code>-d</code> (detached), <code>--name</code>, <code>docker ps</code>, <code>docker logs</code>, <code>docker stop/rm</code>.</li>
+      <li>A <b>multi-stage build</b> (a builder stage + a production stage with <code>npm ci --omit=dev</code>) yields a smaller production image with no build tools or dev dependencies.</li></ul>`},
+    {h:"Compose, volumes, env & the course's take", html:`<ul>
+      <li><b>docker-compose.yml</b> defines a whole multi-service stack (app + database + cache) and <code>docker compose up</code> starts it all; <code>--build</code> rebuilds, <code>down</code> stops, <code>down -v</code> also wipes volumes, <code>exec</code> runs a command in a service.</li>
+      <li>Two volume kinds: a <b>named volume</b> (Docker manages the location — for databases / persistence) and a <b>bind mount</b> (maps a host directory into the container — for development, so local code edits appear instantly). Config via <code>environment</code> / a gitignored <b>.env</b> / a committed <b>.env.example</b>.</li>
+      <li>Why it matters: <b>onboarding</b> (a teammate runs <code>docker compose up</code> instead of a 3-page setup doc), <b>consistency</b>, no dependency-version fights, and <b>CI parity</b> (CI uses the same container as dev). <b>In this course Docker is a collaboration / dev / CI tool — you still deploy to the VM with <code>git pull</code> + pm2, not Docker.</b></li></ul>`}
   ]
 },
 {
@@ -608,24 +626,46 @@ vmm:[
    a:0, e:"Virtualization slices existing hardware and allows near-native execution; emulation fully mimics a different system by translating each instruction, so it is much slower. (Lecture 20.)", src:"Lecture 20"}
 ],
 docker:[
+  {t:"mc", q:"What is a <b>container</b>, per the lecture?",
+   o:["A lightweight standalone package of app code, runtime, tools, libraries, and config, run as an isolated process","A full standalone copy of an operating system that boots its very own separate kernel on top of a hypervisor layer","A physical partition of the hard drive reserved exclusively for one single application's files","A remote virtual machine rented from a cloud provider and accessed only over the network"],
+   a:0, e:"A container bundles everything an app needs — code, runtime, system tools, libraries, config — into one portable package that runs as a <b>contained process</b> sharing the host kernel in an isolated user space. (Lecture 21.)", src:"Lecture 21"},
   {t:"mc", q:"What is the fundamental difference between a <b>container</b> and a <b>virtual machine</b>?",
    o:["A container shares the host OS kernel and isolates processes; a VM runs a full guest OS on a hypervisor","A container runs a full guest OS, while a VM shares the host kernel and only isolates processes","A container virtualizes the CPU, while a VM virtualizes only the file system and the network stack","A container always needs a hypervisor underneath, while a VM runs directly on the bare hardware"],
-   a:0, e:"A VM virtualizes hardware and boots its own guest kernel; a container virtualizes the OS — processes share the host kernel but get an isolated view. That's why containers are lighter but less isolated. (Containers; cf. App. B.)", src:"Containers"},
+   a:0, e:"A VM installs a full OS inside your OS (boots in minutes, GBs of RAM, hardware isolation); a container runs as a process on the host kernel (starts in seconds, MBs of RAM, process/filesystem isolation). (Lecture 21/21b.)", src:"Lecture 21"},
   {t:"mc", q:"Why do containers start in seconds while VMs take much longer to boot?",
    o:["A container has no guest OS to boot — it just starts processes on the already-running host kernel","A container's image is always smaller than one gigabyte, so it downloads much faster than a VM image","A container skips the hypervisor's machine-switch step, which is the slowest part of booting a VM","A container runs entirely in the CPU's cache, whereas a VM must be loaded into main memory first"],
-   a:0, e:"A VM must boot a whole guest operating system; a container is just isolated processes on the host's existing kernel, so there's no OS boot — startup is near-instant. (Containers.)", src:"Containers"},
+   a:0, e:"A VM must boot a whole guest operating system; a container is just isolated processes on the host's existing kernel, so there's no OS boot — startup is near-instant and uses MBs, not GBs. (Lecture 21b.)", src:"Lecture 21b"},
   {t:"mc", q:"On Linux, which two kernel mechanisms provide container isolation?",
    o:["Namespaces (what a process can see) and cgroups (how much CPU/memory it can use)","Shadow page tables (memory isolation) and the FTL (storage isolation) working together","Semaphores (process synchronization) and spinlocks (mutual exclusion) within the kernel","The hypervisor's trap handler and its software TLB, which the container reuses for isolation"],
-   a:0, e:"<b>Namespaces</b> give each container an isolated view (filesystem, PIDs, network); <b>cgroups</b> limit its resource usage. Together they isolate containers on one shared kernel. (Containers.)", src:"Containers"},
+   a:0, e:"<b>Namespaces</b> give each container an isolated view (filesystem, PIDs, network); <b>cgroups</b> manage its resource usage. Docker needs a 64-bit Linux kernel with both. (Lecture 21.)", src:"Lecture 21"},
   {t:"mc", q:"What is the relationship between a Docker <b>image</b> and a Docker <b>container</b>?",
    o:["An image is a read-only template (built from a Dockerfile); a container is a running instance of it","A container is a read-only template; an image is one running instance launched from that container","An image and a container are the same thing with two names, like a hard link and its target file","An image holds only metadata, while the container holds the actual application files on the host"],
-   a:0, e:"A Dockerfile builds an image (a read-only template of the app + its dependencies); <code>docker run</code> launches a container — a running instance with a thin writable layer on top. (Containers.)", src:"Containers"},
-  {t:"mc", q:"Why are Docker images built in <b>layers</b>?",
-   o:["Layers are cached and shared between images, saving space and rebuild time — like sharing libraries","Each layer runs on a separate CPU core, so more layers make the container start proportionally faster","Layers encrypt the image one step at a time so that each Dockerfile instruction is protected separately","Layers are required by the hypervisor, which maps one VM memory page onto each image layer"],
-   a:0, e:"Each Dockerfile instruction adds a layer; identical layers are cached and shared across images, cutting storage and build time — the same “share common pieces” idea package managers use for libraries. (Containers.)", src:"Containers"},
-  {t:"mc", q:"How do containers (and formats like Flatpak/Snap/AppImage) address <b>dependency hell</b>?",
-   o:["They ship the app bundled with all of its dependencies, running it in isolation from the rest of the system","They force every application on the machine to share one single global version of each library","They delete conflicting packages automatically whenever a new application is installed on the host","They move all dependency resolution into the hypervisor, which no longer runs any guest operating system"],
-   a:0, e:"Containers package an app together with everything it needs and run it isolated, so apps can't break each other's shared libraries — the package-manager lecture's motivation for Flatpak/Snap/AppImage. (Containers; Lecture 22.)", src:"Lecture 22"}
+   a:0, e:"An image is a read-only template (OS + deps + app) — the “recipe”; a container is a running instance — the “dish”. One image → many containers, like one class → many objects. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"In a <b>Dockerfile</b>, why copy <code>package.json</code> and run the dependency install <b>before</b> copying the rest of the source code?",
+   o:["Each instruction is a cached layer, and changing a layer invalidates all below it, so stable steps go first","It is required syntax — Docker rejects any Dockerfile that copies source files before installing dependencies","Dependencies must be installed on a separate CPU core before the source code can be copied in parallel","It encrypts the dependencies first so that the application source code cannot read the installed libraries"],
+   a:0, e:"Each instruction is a cached layer; the moment one layer changes, every layer below re-runs. Dependencies change less often than source, so installing them first keeps that slow layer cached. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"match", q:"Match each Dockerfile instruction to what it does.",
+   items:["FROM node:20-alpine","RUN npm ci","EXPOSE 3000"],
+   terms:["Sets the base image the build starts from","Executes a build step (e.g. installs dependencies) in a new layer","Documents which port the container's app listens on","Mounts a host directory into the running container"],
+   a:[0,1,2], e:"FROM = base image; RUN = run a build command in a layer; EXPOSE = declare the app's port; CMD would give the start command. Mounting a host directory is a <b>volume/bind mount</b>, not a Dockerfile instruction. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"In <code>docker run -p 3000:3000 myapp</code>, what does the <code>-p 3000:3000</code> do?",
+   o:["Maps port 3000 on the host machine to port 3000 inside the container","Pauses the container for 3000 milliseconds before it is allowed to start running","Allocates exactly 3000 MB of memory to the container as a hard resource limit","Pulls version 3000 of the image from Docker Hub before starting the container"],
+   a:0, e:"<code>-p host:container</code> publishes a container port to the host — here host 3000 → container 3000. (<code>-d</code> runs detached; <code>--name</code> names it.) (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"What is the difference between a <b>named volume</b> and a <b>bind mount</b>?",
+   o:["A named volume is Docker-managed storage for persistence; a bind mount maps a host directory into the container","A named volume maps a host directory in for live editing; a bind mount is Docker-managed database storage","A named volume is deleted when the container stops; a bind mount is the only way to persist any data at all","They are identical, except a named volume works only on Linux and a bind mount works only on Windows"],
+   a:0, e:"A <b>named volume</b> (Docker manages the location) is for data that must persist, like databases. A <b>bind mount</b> maps a host directory into the container — ideal for development, since local code edits appear instantly. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"Why should a <code>.env</code> file (and <code>node_modules</code>) be listed in <b>.dockerignore</b>?",
+   o:["Secrets must never be baked into an image, and node_modules from your host may not run on Linux","The .dockerignore file lists the only files Docker is permitted to copy into the final image","Docker cannot read environment variables unless the .env file is explicitly excluded from the build","Listing them makes the image larger but guarantees the container can reach the host's file system"],
+   a:0, e:".dockerignore works like .gitignore. Exclude <code>.env</code> so credentials are never baked into an image, and <code>node_modules</code> because host (e.g. Mac) binaries may not run on the container's Linux — they're rebuilt by <code>npm ci</code>. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"What does a <b>docker-compose.yml</b> file give you that a single Dockerfile does not?",
+   o:["It defines and runs a whole multi-service stack (app + database + cache) with one docker compose up","It compresses several images into a single smaller layer to save disk space on the host machine","It replaces the Dockerfile entirely, so a project with Compose never needs to build any image","It encrypts the containers so that only the team member who wrote the file can start them"],
+   a:0, e:"Compose defines a multi-container stack (your app, a database, a cache, …) in one file; <code>docker compose up</code> starts them all — the onboarding win (<code>git clone</code> then <code>docker compose up</code>). (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"What benefit does a <b>multi-stage build</b> give a Docker image?",
+   o:["The production image excludes build tools and dev dependencies, making it smaller","It builds the image on several machines at once, cutting the total build time proportionally","It produces two identical images so that one can serve as a backup if the other is corrupted","It lets a single Dockerfile target both Linux and Windows kernels from the same instructions"],
+   a:0, e:"A builder stage compiles the app, then a separate production stage copies in only what's needed (and runs <code>npm ci --omit=dev</code>), so the shipped image carries no build tools, test frameworks, or dev dependencies. (Lecture 21b.)", src:"Lecture 21b"},
+  {t:"mc", q:"How does the course frame Docker's role (vs how your projects actually deploy)?",
+   o:["Docker is a collaboration/dev/CI tool for consistent environments; you still deploy to the VM with git pull + pm2","Docker is the one required deployment mechanism, so every single project must first be fully containerized before it ever goes to the VM","Docker replaces Node.js entirely, so you no longer need to understand what runs inside the container","Docker is only for encrypting source code before it is pushed to GitHub for the team to review"],
+   a:0, e:"The lecture is explicit: Docker solves problems <i>before</i> deployment — onboarding, consistency, local services, CI parity. In this course you still deploy with <code>git pull</code> + pm2, not Docker. (Lecture 21b.)", src:"Lecture 21b"}
 ],
 pkg:[
   {t:"mc", q:"What problem did package managers largely eliminate, famously called <b>DLL hell</b>?",
