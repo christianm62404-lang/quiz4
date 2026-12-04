@@ -215,6 +215,12 @@ footer .mono{font-family:var(--mono)}
   .scrim{display:block;position:fixed;inset:0;background:rgba(10,16,22,.4);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:64}
   body.guide-open .scrim{opacity:1;pointer-events:auto}
 }
+@media (min-width:1025px){
+  .guide-close{display:grid;place-items:center}
+  body.guide-collapsed .layout{grid-template-columns:1fr}
+  body.guide-collapsed .guide{display:none}
+  body.guide-collapsed .guide-toggle{display:inline-flex}
+}
 @media (prefers-reduced-motion: reduce){.guide,.scrim,.pbar>span{transition:none}}
 @media (max-width:620px){.mast-inner{padding:24px 16px 18px}.wrap{padding:0 16px}.qbadge{width:38px}.qbody{padding:13px 14px 14px}}
 </style>
@@ -260,7 +266,7 @@ footer .mono{font-family:var(--mono)}
       <div class="guide-head">
         <span class="glbl">Study Guide</span>
         <span class="gtitle" id="gtitle">Study Guide</span>
-        <button class="guide-close" id="guideClose" type="button" aria-label="Close study guide">✕</button>
+        <button class="guide-close" id="guideClose" type="button" aria-label="Hide study guide" title="Hide study guide">✕</button>
       </div>
       <div class="guide-nav" id="gnav" role="tablist"></div>
       <div class="guide-body" id="gbody"></div>
@@ -1064,11 +1070,15 @@ window.addEventListener("scroll",onScroll,{passive:true});
 
 /* ---- mobile drawer + theme ---- */
 const guideToggle=document.getElementById("guideToggle"), guideClose=document.getElementById("guideClose"), scrim=document.getElementById("scrim");
+const isDesktop=()=>matchMedia('(min-width:1025px)').matches;
 function setGuideOpen(open){ document.body.classList.toggle("guide-open",open); }
-guideToggle.addEventListener("click",()=>setGuideOpen(true));
-guideClose.addEventListener("click",()=>setGuideOpen(false));
+function setGuideCollapsed(c){ document.body.classList.toggle("guide-collapsed",c); try{ store && store.setItem("os-guide", c?"hidden":"shown"); }catch(e){} }
+// On desktop the header ✕ hides the panel and the floating button brings it back; on mobile they drive the drawer.
+guideToggle.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(false); else setGuideOpen(true); });
+guideClose.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(true); else setGuideOpen(false); });
 scrim.addEventListener("click",()=>setGuideOpen(false));
 document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") setGuideOpen(false); });
+try{ if(store && store.getItem("os-guide")==="hidden") document.body.classList.add("guide-collapsed"); }catch(e){}
 
 const root=document.documentElement, tb=document.getElementById("themeBtn"), ti=document.getElementById("themeIcon"), tl=document.getElementById("themeLabel");
 function applyTheme(t){ if(t==="system"){root.removeAttribute("data-theme");ti.textContent="◐";tl.textContent="Auto";}else{root.setAttribute("data-theme",t);ti.textContent=t==="dark"?"☾":"☀";tl.textContent=t==="dark"?"Dark":"Light";} try{store&&store.setItem("os-theme",t);}catch(e){} }
