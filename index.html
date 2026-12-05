@@ -84,6 +84,8 @@ h1.title{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-siz
 .fcount{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .jump{font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .jump:hover{border-color:var(--accent);color:var(--accent-strong)}
+.jump.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.jump.on:hover{color:#fff;filter:brightness(1.05)}
 
 .part-head{scroll-margin-top:16px;margin:30px 0 14px;padding:4px 0 4px 16px;border-left:4px solid var(--hue)}
 .part-head:first-of-type{margin-top:4px}
@@ -255,6 +257,8 @@ footer .mono{font-family:var(--mono)}
           <button class="fbtn" data-f="starred" type="button">★ Review</button>
         </div>
         <div class="bar-right">
+          <button class="jump" id="shuffleBtn" type="button" title="Shuffle question and answer order">🔀 Shuffle</button>
+          <button class="jump" id="orderBtn" type="button" title="Restore the original order" hidden>↺ Original</button>
           <span class="fcount" id="fcount"></span>
           <button class="jump" id="jumpNext" type="button" title="Scroll to the next unanswered question">Next unanswered ↓</button>
         </div>
@@ -776,38 +780,52 @@ const CRAM_HTML=`<div class="cram">
 </ul>
 </div>`;
 
-/* ---- build exam ---- */
+/* ---- build exam (rebuildable, supports shuffle) ---- */
 let qnum=0;
-SECTIONS.forEach((sec,si)=>{
-  const hue=`var(--t${si%6})`;
-  const ph=document.createElement("div");
-  ph.className="part-head"; ph.id="part-"+sec.id; ph.style.setProperty("--hue",hue);
-  ph.innerHTML=`<div class="part-kicker">${sec.tag}</div><h2>${sec.title}</h2><p>${sec.blurb}</p>`;
-  examEl.appendChild(ph);
+let shuffleSeed=0; try{ if(store){ shuffleSeed = (parseInt(store.getItem("os-shuffle"),10)||0)>>>0; } }catch(e){}
 
-  (QUESTIONS[sec.id]||[]).forEach((q,i)=>{
-    qnum++;
-    const id=qid(sec.id,i);
-    const item=document.createElement("div");
-    item.className="qitem"; item.id="q-"+id; item.dataset.sec=sec.id; item.dataset.scored=SCORED[q.t]; item.style.setProperty("--hue",hue);
-    const on=flags[id]?" on":"";
-    const typeCls = q.t==="num" ? "qtype calc" : "qtype";
-    item.innerHTML=`<div class="qbadge">${qnum}</div>
-      <div class="qbody">
-        <div class="qmeta"><span class="qpts" id="pts-${id}">${SCORED[q.t]?'1 point':'self-check'}</span><span class="${typeCls}">${TYPE_LABEL[q.t]}</span><button class="star${on}" data-id="${id}" type="button" title="Flag for review" aria-label="Flag for review">★</button></div>
-        <div class="qtext">${q.q}</div>
-        <div class="qbodywrap" id="body-${id}"></div>
-        <div class="explain" id="ex-${id}"></div>
-      </div>`;
-    examEl.appendChild(item);
-    buildBody(sec.id, i, q, id);
+// Order of questions within a section: identity when not shuffled, else a seeded permutation.
+function sectionOrder(secId){
+  const n=(QUESTIONS[secId]||[]).length;
+  if(!shuffleSeed) return Array.from({length:n},(_,i)=>i);
+  return seededPerm(n, (hashStr(secId) ^ shuffleSeed)>>>0);
+}
+
+function buildExam(){
+  examEl.innerHTML=""; qnum=0;
+  SECTIONS.forEach((sec,si)=>{
+    const hue=`var(--t${si%6})`;
+    const ph=document.createElement("div");
+    ph.className="part-head"; ph.id="part-"+sec.id; ph.style.setProperty("--hue",hue);
+    ph.innerHTML=`<div class="part-kicker">${sec.tag}</div><h2>${sec.title}</h2><p>${sec.blurb}</p>`;
+    examEl.appendChild(ph);
+
+    sectionOrder(sec.id).forEach(i=>{
+      const q=(QUESTIONS[sec.id]||[])[i];
+      qnum++;
+      const id=qid(sec.id,i);
+      const item=document.createElement("div");
+      item.className="qitem"; item.id="q-"+id; item.dataset.sec=sec.id; item.dataset.scored=SCORED[q.t]; item.style.setProperty("--hue",hue);
+      const on=flags[id]?" on":"";
+      const typeCls = q.t==="num" ? "qtype calc" : "qtype";
+      item.innerHTML=`<div class="qbadge">${qnum}</div>
+        <div class="qbody">
+          <div class="qmeta"><span class="qpts" id="pts-${id}">${SCORED[q.t]?'1 point':'self-check'}</span><span class="${typeCls}">${TYPE_LABEL[q.t]}</span><button class="star${on}" data-id="${id}" type="button" title="Flag for review" aria-label="Flag for review">★</button></div>
+          <div class="qtext">${q.q}</div>
+          <div class="qbodywrap" id="body-${id}"></div>
+          <div class="explain" id="ex-${id}"></div>
+        </div>`;
+      examEl.appendChild(item);
+      buildBody(sec.id, i, q, id);
+    });
   });
-});
+}
+buildExam();
 
 function buildBody(secId, i, q, id){
   const wrap=document.getElementById("body-"+id);
   if(q.t==="mc"||q.t==="ms"){
-    const perm=seededPerm(q.o.length, hashStr(id));
+    const perm=seededPerm(q.o.length, (hashStr(id) ^ shuffleSeed)>>>0);
     const cls=q.t==="mc"?"rad":"chk";
     wrap.innerHTML=`<div class="opts">`+perm.map(oi=>`
       <button class="opt ${cls}" data-id="${id}" data-o="${oi}" type="button">
@@ -1003,6 +1021,26 @@ document.getElementById("jumpNext").addEventListener("click",()=>{
   if(t) t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:"center"});
   else document.getElementById("fcount").textContent="All shown questions answered ✓";
 });
+
+/* ---- shuffle / original order ---- */
+const shuffleBtn=document.getElementById("shuffleBtn"), orderBtn=document.getElementById("orderBtn");
+function updateShuffleBtn(){
+  const on=!!shuffleSeed;
+  shuffleBtn.classList.toggle("on",on);
+  shuffleBtn.textContent = on ? "🔀 Reshuffle" : "🔀 Shuffle";
+  orderBtn.hidden = !on;
+}
+function rebuildExam(){ buildExam(); refreshOverall(); applyFilter(curFilter); updateShuffleBtn(); window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); }
+shuffleBtn.addEventListener("click",()=>{
+  shuffleSeed = ((Date.now() ^ Math.floor(Math.random()*0x7fffffff))>>>0) || 1; // fresh scramble each click; never 0
+  try{ store && store.setItem("os-shuffle", String(shuffleSeed)); }catch(e){}
+  rebuildExam();
+});
+orderBtn.addEventListener("click",()=>{
+  shuffleSeed=0;
+  try{ store && store.setItem("os-shuffle","0"); }catch(e){}
+  rebuildExam();
+});
 document.getElementById("resetBtn").addEventListener("click",()=>{
   state={}; save();
   SECTIONS.forEach(sec=>(QUESTIONS[sec.id]||[]).forEach((q,i)=>{ const id=qid(sec.id,i);
@@ -1087,7 +1125,7 @@ applyTheme(curTheme);
 tb.addEventListener("click",()=>{ curTheme=curTheme==="system"?"light":curTheme==="light"?"dark":"system"; applyTheme(curTheme); });
 
 /* ---- init ---- */
-refreshOverall(); applyFilter("all");
+refreshOverall(); applyFilter("all"); updateShuffleBtn();
 let initPart=null; try{ initPart=store&&store.getItem("os-part"); }catch(e){}
 if(initPart==="cram"||!initPart) showCram();
 else if(SECTIONS.some(s=>s.id===initPart)) setActivePart(initPart,false);
