@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAI 4105 — ML Final Review</title>
+<style>
+:root{
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --bg:#e9edf2;--surface:#ffffff;--surface-2:#f4f7fa;--ink:#182230;--ink-soft:#33414f;--muted:#5c6b7c;--faint:#8695a4;--line:#d8e0e8;--line-strong:#c3cedb;
+  --accent:#2f6f9f;--accent-strong:#1f5480;--accent-soft:#e6eef5;
+  --ok:#1f8a4c;--ok-bg:#e5f4ea;--ok-line:#bfe3cc;--bad:#c23b3b;--bad-bg:#fbe9e9;--bad-line:#f0c6c6;--warn:#b5861f;--warn-bg:#fbf3df;--warn-line:#ecd9a6;
+  --badge:#2b3a4a;--badge-ink:#eaf0f6;
+  --t0:#3763a8;--t1:#2f7d8f;--t2:#7b5cc4;--t3:#b5622f;--t4:#a83e69;--t5:#4a7c59;
+  --shadow: 0 1px 2px rgba(24,34,48,.05), 0 6px 20px rgba(24,34,48,.06);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e141b;--surface:#161e28;--surface-2:#1b2531;--ink:#e7edf4;--ink-soft:#c6d1dc;--muted:#93a2b2;--faint:#6d7d8d;--line:#26313d;--line-strong:#33404e;
+    --accent:#6aa7d4;--accent-strong:#8cbfe4;--accent-soft:#1c2a38;
+    --ok:#5cc98a;--ok-bg:#14261c;--ok-line:#2b4d38;--bad:#e88686;--bad-bg:#2a1618;--bad-line:#4d2a2c;--warn:#e3bb63;--warn-bg:#2a2314;--warn-line:#4d4126;
+    --badge:#32414f;--badge-ink:#eaf0f6;
+    --t0:#6b9be0;--t1:#4fb0c2;--t2:#a58ae0;--t3:#d98b57;--t4:#d878a0;--t5:#6fb98a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#e9edf2;--surface:#ffffff;--surface-2:#f4f7fa;--ink:#182230;--ink-soft:#33414f;--muted:#5c6b7c;--faint:#8695a4;--line:#d8e0e8;--line-strong:#c3cedb;
+  --accent:#2f6f9f;--accent-strong:#1f5480;--accent-soft:#e6eef5;--ok:#1f8a4c;--ok-bg:#e5f4ea;--ok-line:#bfe3cc;--bad:#c23b3b;--bad-bg:#fbe9e9;--bad-line:#f0c6c6;--warn:#b5861f;--warn-bg:#fbf3df;--warn-line:#ecd9a6;
+  --badge:#2b3a4a;--badge-ink:#eaf0f6;
+  --t0:#3763a8;--t1:#2f7d8f;--t2:#7b5cc4;--t3:#b5622f;--t4:#a83e69;--t5:#4a7c59;--shadow:0 1px 2px rgba(24,34,48,.05),0 6px 20px rgba(24,34,48,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0e141b;--surface:#161e28;--surface-2:#1b2531;--ink:#e7edf4;--ink-soft:#c6d1dc;--muted:#93a2b2;--faint:#6d7d8d;--line:#26313d;--line-strong:#33404e;
+  --accent:#6aa7d4;--accent-strong:#8cbfe4;--accent-soft:#1c2a38;--ok:#5cc98a;--ok-bg:#14261c;--ok-line:#2b4d38;--bad:#e88686;--bad-bg:#2a1618;--bad-line:#4d2a2c;--warn:#e3bb63;--warn-bg:#2a2314;--warn-line:#4d4126;
+  --badge:#32414f;--badge-ink:#eaf0f6;
+  --t0:#6b9be0;--t1:#4fb0c2;--t2:#a58ae0;--t3:#d98b57;--t4:#d878a0;--t5:#6fb98a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent-strong)}
+::selection{background:var(--accent-soft)}
+.wrap{max-width:1300px;margin:0 auto;padding:0 24px}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink)}
+sub,sup{font-size:.72em}
+.codeblk{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:9px 0 4px;font-size:12.6px;color:var(--ink);overflow-x:auto;white-space:pre;line-height:1.55;tab-size:2}
+.qtext .codeblk{font-weight:400;margin:8px 0 2px}
+.explain .codeblk,.sa-ans .codeblk{margin:7px 0}
+
+.masthead{border-bottom:1px solid var(--line-strong);background:linear-gradient(180deg, var(--surface), var(--surface-2))}
+.mast-inner{padding:30px 24px 22px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+h1.title{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-size:clamp(26px,4.4vw,40px);line-height:1.1;margin:.32em 0 .18em;text-wrap:balance;color:var(--ink)}
+.subtitle{color:var(--muted);max-width:78ch;font-size:16.5px;margin:0}
+.mast-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.theme-btn{flex:0 0 auto;font-family:var(--mono);font-size:12px;letter-spacing:.04em;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.callout{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:var(--ink-soft)}
+.callout b{color:var(--ink)}
+.scorebar{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pbar{flex:1 1 320px;min-width:220px;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.pbar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-strong));transition:width .5s ease}
+.pmeta{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pmeta b{color:var(--ink)}
+.reset{font-family:var(--sans);font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;padding:7px 14px;cursor:pointer}
+.reset:hover{border-color:var(--bad);color:var(--bad)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:36px;align-items:start;padding:28px 0 90px}
+.exam{min-width:0}
+.guide{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+.exam-toolbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px}
+.fbtn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.fbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fcount{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jump{font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.jump:hover{border-color:var(--accent);color:var(--accent-strong)}
+.jump.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.jump.on:hover{color:#fff;filter:brightness(1.05)}
+
+.part-head{scroll-margin-top:16px;margin:30px 0 14px;padding:4px 0 4px 16px;border-left:4px solid var(--hue)}
+.part-head:first-of-type{margin-top:4px}
+.part-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--hue);font-weight:600}
+.part-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(21px,3vw,27px);margin:.15em 0 .1em;letter-spacing:-.01em;text-wrap:balance}
+.part-head p{margin:0;color:var(--muted);max-width:74ch;font-size:14.5px}
+
+.qitem{display:flex;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.qbadge{flex:0 0 auto;width:46px;background:var(--badge);color:var(--badge-ink);display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-family:var(--mono);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.qbody{flex:1;min-width:0;padding:14px 18px 16px}
+.qmeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+.qpts{font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.qpts.ok{color:var(--ok)}.qpts.no{color:var(--bad)}
+.qtype{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:2px 8px}
+.qtype.calc{color:var(--accent-strong);border-color:var(--accent)}
+.qtype.multi{color:var(--t2);border-color:var(--t2)}
+.star{flex:0 0 auto;margin-left:auto;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--faint);border-radius:7px;width:30px;height:26px;font-size:14px;line-height:1;display:grid;place-items:center;transition:.12s}
+.star:hover{border-color:var(--t4);color:var(--t4)}
+.star.on{background:var(--t4);border-color:var(--t4);color:#fff}
+.qtext{font-weight:600;font-size:16px;color:var(--ink);margin:0 0 12px;text-wrap:pretty}
+.qtext code{font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:10px;padding:11px 13px;font-size:14.5px;font-family:inherit;line-height:1.45;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--hue);background:var(--surface-2)}
+.opt:disabled{cursor:default}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt .mk{flex:0 0 auto;width:20px;height:20px;border:2px solid var(--line-strong);margin-top:1px;display:grid;place-items:center;color:transparent}
+.opt.rad .mk{border-radius:50%}
+.opt.chk .mk{border-radius:5px;font-size:13px;font-weight:800}
+.opt .ot{flex:1}
+.opt .ot code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.opt .tag{display:none;flex:0 0 auto;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--ok);border-radius:5px;padding:3px 7px;align-self:center}
+.opt.sel{border-color:var(--hue)}
+.opt.sel .mk{border-color:var(--hue);background:var(--hue);color:#fff}
+.opt.correct{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ink)}
+.opt.correct .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.correct .tag{display:inline-block}
+.opt.miss{border-color:var(--warn-line);background:var(--warn-bg);color:var(--ink)}
+.opt.miss .mk{border-color:var(--warn);color:var(--warn);background:transparent}
+.opt.chosen-wrong{border-color:var(--bad-line);background:var(--bad-bg);color:var(--ink)}
+.opt.chosen-wrong .mk{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numin{font-family:var(--mono);font-size:15px;width:160px;max-width:55vw;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 12px}
+.numin:focus{outline:2px solid var(--accent);outline-offset:1px}
+.numin.okb{border-color:var(--ok);background:var(--ok-bg)}
+.numin.nob{border-color:var(--bad);background:var(--bad-bg)}
+.numunit{font-family:var(--mono);font-size:13px;color:var(--faint)}
+.submit{margin-top:11px;font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--hue);color:#fff;background:var(--hue);border-radius:99px;padding:8px 18px}
+.submit:hover{filter:brightness(1.07)}
+.submit:disabled{opacity:.5;cursor:default}
+table.match{border-collapse:collapse;width:100%;font-size:14px;margin-top:2px}
+table.match td{border:1px solid var(--line);padding:7px 9px;vertical-align:middle}
+table.match td.desc{color:var(--ink-soft)}
+table.match td.pick{width:42%}
+.msel{font-family:inherit;font-size:13.5px;width:100%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 8px}
+tr.rc td{background:var(--ok-bg)}
+tr.rw td{background:var(--bad-bg)}
+.terms-legend{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.terms-legend b{color:var(--ink);font-family:var(--mono)}
+.explain{margin-top:13px;border-left:3px solid var(--hue);background:var(--surface-2);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;color:var(--ink-soft);display:none}
+.explain.show{display:block;animation:fade .25s ease}
+.explain b{color:var(--ink)}
+.explain code{font-family:var(--mono);font-size:.9em}
+.explain .verdict{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-right:8px}
+.explain .verdict.ok{color:var(--ok)}
+.explain .verdict.no{color:var(--bad)}
+.explain .src{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.qitem.hide,.part-head.hide{display:none}
+.empty-state{border:1px dashed var(--line-strong);border-radius:12px;padding:30px 18px;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface-2)}
+
+.guide-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.guide-head .glbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-strong);background:var(--surface);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.guide-head .gtitle{font-family:var(--serif);font-weight:600;font-size:15px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guide-close{display:none;flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;width:30px;height:30px;cursor:pointer}
+.guide-close:hover{border-color:var(--bad);color:var(--bad)}
+.guide-nav{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:10px 14px;border-bottom:1px solid var(--line)}
+.gchip{flex:0 0 auto;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:.14s}
+.gchip .gdot{width:8px;height:8px;border-radius:3px;background:var(--gh)}
+.gchip:hover{border-color:var(--gh);color:var(--ink)}
+.gchip.active{background:var(--gh);border-color:var(--gh);color:#fff}
+.gchip.active .gdot{background:rgba(255,255,255,.9)}
+.gchip.cramchip{--gh:var(--accent);font-weight:700}
+.guide-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 26px}
+.note{padding:14px 0;border-bottom:1px dashed var(--line)}
+.note:last-child{border-bottom:none}
+.note h4{margin:0 0 6px;font-size:14.5px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.note h4 .n{font-family:var(--mono);font-size:11.5px;color:var(--gh);font-weight:700}
+.note p{margin:0 0 6px;color:var(--ink-soft);font-size:14px}
+.note ul,.note ol{margin:6px 0 0;padding-left:19px;color:var(--ink-soft);font-size:14px}
+.note li{margin:3px 0}.note li::marker{color:var(--gh)}
+.note code{font-size:.86em}
+.note .kw{color:var(--gh);font-weight:600}
+.note .codeblk{font-size:11.8px;margin:8px 0 3px}
+.note .tbl{border-collapse:collapse;margin:8px 0;font-size:12px;width:100%}
+.note .tbl th,.note .tbl td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+.note .tbl th{background:var(--surface-2);font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600}
+.note .tbl td{color:var(--ink-soft)}
+.note .tbl code{font-size:.92em}
+.cram h5{margin:15px 0 5px;font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gh);border-bottom:1px solid var(--line);padding-bottom:3px}
+.cram h5:first-child{margin-top:2px}
+.cram ul{margin:0 0 4px;padding-left:17px}
+.cram li{margin:4px 0;line-height:1.5;color:var(--ink-soft)}
+.cram li::marker{color:var(--gh)}
+.cram b{color:var(--ink)}.cram code{font-size:.85em}
+.cram .codeblk{font-size:11.6px;margin:7px 0 4px}
+.cram .tbl{border-collapse:collapse;margin:8px 0;font-size:11.5px;width:100%}
+.cram .tbl th,.cram .tbl td{border:1px solid var(--line);padding:3px 6px;text-align:left}
+.cram .tbl th{background:var(--surface-2);font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cram .tbl td{color:var(--ink-soft)}
+
+.guide-toggle{display:none;position:fixed;right:18px;bottom:18px;z-index:60;background:var(--accent);color:#fff;border:none;cursor:pointer;padding:12px 18px;border-radius:999px;box-shadow:var(--shadow);font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;gap:8px;align-items:center}
+.guide-toggle:hover{background:var(--accent-strong)}
+.scrim{display:none}
+footer{padding:26px 24px 50px;color:var(--faint);font-size:13px;border-top:1px solid var(--line);margin-top:10px}
+footer .mono{font-family:var(--mono)}
+
+@media (max-width:1024px){
+  .layout{grid-template-columns:1fr}
+  .guide{position:fixed;top:0;right:0;height:100vh;width:min(94vw,440px);border-radius:0;border:none;border-left:1px solid var(--line-strong);transform:translateX(100%);transition:transform .28s ease;z-index:65;box-shadow:-10px 0 30px rgba(10,16,22,.18)}
+  body.guide-open .guide{transform:translateX(0)}
+  .guide-close{display:grid;place-items:center}
+  .guide-toggle{display:inline-flex}
+  body.guide-open .guide-toggle{opacity:0;pointer-events:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,16,22,.4);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:64}
+  body.guide-open .scrim{opacity:1;pointer-events:auto}
+}
+@media (min-width:1025px){
+  .guide-close{display:grid;place-items:center}
+  body.guide-collapsed .layout{grid-template-columns:1fr}
+  body.guide-collapsed .guide{display:none}
+  body.guide-collapsed .guide-toggle{display:inline-flex}
+}
+@media (prefers-reduced-motion: reduce){.guide,.scrim,.pbar>span{transition:none}}
+@media (max-width:620px){.mast-inner{padding:24px 16px 18px}.wrap{padding:0 16px}.qbadge{width:38px}.qbody{padding:13px 14px 14px}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner wrap">
+    <div class="mast-top">
+      <div class="eyebrow"><span class="dot"></span> CAI 4105 · Current Topics in Machine Learning I <span class="dot"></span> Final Exam</div>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle color theme"><span id="themeIcon">◐</span> <span id="themeLabel">Theme</span></button>
+    </div>
+    <h1 class="title">Machine Learning — Final Exam Study Guide</h1>
+    <p class="subtitle">A cumulative review for the CAI 4105 final (Lectures 01–13 and 15–21). Eight sections cover <b>math foundations, linear regression, classification, ensembles &amp; evaluation, clustering &amp; PCA, neural networks, CNNs, and transformers</b>. Questions are drawn from the Lecture 23 review's sample set and from the posted quiz, homework, and midterm solutions, so every answer is verified and in the course's style. Everything grades instantly with slide-referenced explanations; notes and a ⚡ Cram Sheet are on the right.</p>
+    <div class="callout"><b>Final:</b> Monday, Dec 7, 1:00–3:50 PM, closed book (one sheet of rough paper + a calculator). <b>Not on the exam:</b> hierarchical clustering and the silhouette score. Question types match the exam: multiple choice, multiple-answer, matching, numerical and short answer. Type numeric answers as a plain number (e.g. <code>0.42</code>, <code>24</code>, or <code>0.73</code>); each numeric question states how many decimals. Progress is saved in this browser. Use <b>🔀 Shuffle</b> to randomize order, and the <b>✕</b> in the panel to hide the notes.</div>
+    <div class="scorebar">
+      <div class="pbar"><span id="overallBar"></span></div>
+      <div class="pmeta"><b id="overallPct">0%</b> · <span id="overallCount">0 / 0</span> correct · <span id="overallPts">0 / 0</span> graded</div>
+      <button class="reset" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <main class="exam">
+      <div class="exam-toolbar" id="examBar">
+        <div class="filters" role="group" aria-label="Filter questions">
+          <button class="fbtn active" data-f="all" type="button">All</button>
+          <button class="fbtn" data-f="unanswered" type="button">Unanswered</button>
+          <button class="fbtn" data-f="incorrect" type="button">Incorrect</button>
+          <button class="fbtn" data-f="starred" type="button">★ Review</button>
+        </div>
+        <div class="bar-right">
+          <button class="jump" id="shuffleBtn" type="button" title="Shuffle question and answer order">🔀 Shuffle</button>
+          <button class="jump" id="orderBtn" type="button" title="Restore the original order" hidden>↺ Original</button>
+          <span class="fcount" id="fcount"></span>
+          <button class="jump" id="jumpNext" type="button" title="Scroll to the next unanswered question">Next unanswered ↓</button>
+        </div>
+      </div>
+      <div class="exam-list" id="exam" aria-label="Practice questions"></div>
+      <div class="empty-state" id="emptyState" hidden></div>
+    </main>
+    <aside class="guide" id="guide" aria-label="Study guide">
+      <div class="guide-head">
+        <span class="glbl">Study Guide</span>
+        <span class="gtitle" id="gtitle">Study Guide</span>
+        <button class="guide-close" id="guideClose" type="button" aria-label="Hide study guide" title="Hide study guide">✕</button>
+      </div>
+      <div class="guide-nav" id="gnav" role="tablist"></div>
+      <div class="guide-body" id="gbody"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<button class="guide-toggle" id="guideToggle" type="button" aria-label="Open study guide">📖 Study Guide</button>
+
+<footer class="wrap">
+  <div class="mono">CAI 4105 — Current Topics in Machine Learning I · Final Exam Review · built from the Lecture 23 review deck, quiz 1–5, homework 1–4, and the two midterm solutions.</div>
+  <div style="margin-top:8px">Rework the numericals, reveal the worked solutions, and keep the ⚡ Cram Sheet open for the formulas, the loss/task recipe, and the method toolkit.</div>
+</footer>
+
+<script>
+/* =========================================================
+   STUDY-GUIDE NOTES — CAI 4105 ML Final (L01–13, 15–21)
+   ========================================================= */
+const SECTIONS = [
+{
+  id:"math", short:"Math", tag:"L01–L02", title:"Math Foundations",
+  blurb:"Vectors, eigenvectors and the spectral theorem, Bayes' theorem, maximum likelihood, the Gaussian, and the information measures (entropy, cross-entropy, KL) that turn noise assumptions into losses.",
+  notes:[
+    {h:"Vectors", html:`<ul>
+      <li><b>L2 norm</b> ‖x‖ = √(Σ x<sub>i</sub>²) is the length; <b>L1 norm</b> adds absolute values. <b>Dot product</b> a·b = Σ a<sub>i</sub>b<sub>i</sub>.</li>
+      <li><b>cos θ = (a·b)/(‖a‖‖b‖)</b>. <b>Orthogonal</b> vectors have dot product 0 (angle 90°). The <b>projection</b> of a onto b is the closest point on b's line to a.</li></ul>`},
+    {h:"Eigenvectors & the spectral theorem", html:`<ul>
+      <li>A maps an <b>eigenvector</b> v to a multiple of itself: Av = λv (λ the <b>eigenvalue</b>). e.g. [[2,1],[1,2]] has eigenvalues <b>3 and 1</b> along (1,1) and (1,−1).</li>
+      <li>A <b>symmetric</b> matrix has <b>real eigenvalues and orthonormal eigenvectors</b>. A covariance matrix is symmetric — its eigenvectors are the PCA directions.</li></ul>`},
+    {h:"Bayes & maximum likelihood", html:`<ul>
+      <li><b>Bayes:</b> posterior = (likelihood × prior) / evidence; the evidence sums the ways B happens: P(B)=P(B|A)P(A)+P(B|Ā)P(Ā).</li>
+      <li><b>Maximum likelihood</b> picks the parameters that make the observed data most probable. Take the <b>log</b> (product→sum) and maximize. A noise assumption becomes a loss: <b>Gaussian noise → squared error</b>, <b>Bernoulli labels → cross-entropy</b>.</li></ul>`},
+    {h:"Entropy, cross-entropy, KL", html:`<ul>
+      <li><b>Entropy H(p)</b>: average bits to code outcomes from p. Fair coin = 1 bit; a 90%-heads coin ≈ <b>0.469 bits</b>.</li>
+      <li><b>Cross-entropy H(p,q)</b>: bits when data from p is coded for q. <b>KL = H(p,q) − H(p)</b> ≥ 0, zero only when q = p, and <b>asymmetric</b> (swapping p,q can change it).</li>
+      <li>Minimizing cross-entropy on training labels <b>is</b> maximum likelihood — the logistic-regression loss.</li></ul>`}
+  ]
+},
+{
+  id:"reg", short:"Regression", tag:"L03–L04", title:"Linear Regression",
+  blurb:"Least squares as maximum likelihood under Gaussian noise, the design matrix and normal equations, basis functions and overfitting, ridge vs lasso, and gradient descent.",
+  notes:[
+    {h:"Least squares", html:`<ul>
+      <li>Model ŷ = w₀ + w₁x; loss = <b>SSE</b> = Σ(y<sub>n</sub> − ŷ<sub>n</sub>)². The <b>residual</b> is y − ŷ. Setting the gradient to 0 gives the <b>normal equations</b> w = (XᵀX)⁻¹Xᵀy.</li>
+      <li>XᵀX is invertible <b>iff the columns of X are linearly independent</b>. A redundant feature (e.g. °F = 1.8·°C + 32) makes X <b>singular</b>; standardizing does not fix dependence.</li>
+      <li>With independent Gaussian noise of constant variance, <b>maximizing the likelihood = minimizing the SSE</b>.</li></ul>`},
+    {h:"Basis functions & overfitting", html:`<ul>
+      <li>A polynomial fit is a weighted sum of basis functions 1, x, x², … Degree 1 draws a line; a high degree <b>swings between training points</b> (low train error, high test error).</li>
+      <li>Pick the degree by the <b>lowest test/CV error</b>, not the lowest training error.</li></ul>`},
+    {h:"Ridge & lasso", html:`<ul>
+      <li><b>Ridge</b> adds λ·Σw² — as λ grows, weights shrink toward 0 (never exactly 0). <b>Lasso</b> adds λ·Σ|w| — its diamond region has corners on the axes, so it <b>sets weights exactly to 0</b> (feature selection). The intercept is left out of both. λ = 0 is plain least squares.</li></ul>`},
+    {h:"Gradient descent", html:`<ul>
+      <li>Each step: <b>w ← w − η·∇L</b>. A <b>small η</b> needs many steps; a <b>large η</b> can diverge (loss grows, weights overshoot) — the fix is to lower η.</li>
+      <li><b>Standardizing</b> features turns a long thin valley into a round bowl, so steps head straight to the minimum.</li></ul>`}
+  ]
+},
+{
+  id:"clf", short:"Classification", tag:"L05–L08", title:"Classification",
+  blurb:"Logistic regression and the perceptron, SVMs (margin, slack, hinge, kernels), kNN, and decision trees (impurity and gain) — the classification toolkit and the loss/task recipe.",
+  notes:[
+    {h:"Logistic regression", html:`<ul>
+      <li>Score z = wᵀx + b; the <b>sigmoid</b> σ(z) = 1/(1+e⁻ᶻ) maps it to a probability in <b>(0,1)</b>. Predict class 1 when z ≥ 0 (p ≥ 0.5).</li>
+      <li>Loss = <b>cross-entropy</b>; gradient = (prediction − label)·input; trained by gradient descent (no closed form). Raising a feature by one unit <b>multiplies the odds by e<sup>w</sup></b>.</li></ul>`},
+    {h:"Perceptron & SVM", html:`<ul>
+      <li><b>Perceptron:</b> z = wᵀx + b; sign gives the side, |z|/‖w‖ the <b>distance</b>. Updates <b>only on a mistake</b>; stops only after a mistake-free pass — so it <b>never stops</b> if the data isn't linearly separable.</li>
+      <li><b>Hard-margin SVM:</b> largest-margin separator; only the <b>support vectors</b> (points on the margin, yz = 1) decide the line. <b>Soft margin:</b> slack ξ lets points cross, each unit costs C. <b>Small C → wider street, more support vectors</b>; the SVM is <b>hinge loss + ridge penalty</b>.</li>
+      <li><b>Kernel:</b> returns φ(x)ᵀφ(u) without building the features, giving curved boundaries.</li></ul>`},
+    {h:"kNN & decision trees", html:`<ul>
+      <li><b>kNN:</b> majority vote of the k nearest points. Small k → jagged, overfit (low bias, high variance); large k → smooth; k = N calls everything the majority class. <b>Standardize features first</b> (Euclidean distance is scale-sensitive).</li>
+      <li><b>Decision tree:</b> impurity (Gini = 1 − Σp<sub>c</sub>², 0 for a pure node); split on the largest <b>gain</b> (parent impurity − weighted child impurity). No depth limit → overfits (high variance). Trees are scale-invariant.</li></ul>`}
+  ]
+},
+{
+  id:"ens", short:"Ensembles & Eval", tag:"L09–L11", title:"Ensembles & Evaluation",
+  blurb:"The variance of an average, bootstrap/bagging/out-of-bag, random forests, the bias–variance trade-off, cross-validation and the model-selection recipe, and the metrics that accuracy hides (precision, recall, F1, ROC/AUC).",
+  notes:[
+    {h:"Ensembles", html:`<ul>
+      <li>Averaging M models with variance σ² and pairwise correlation ρ gives variance ρσ² + (1−ρ)σ²/M — more models shrink only the second term, so the floor is <b>ρσ²</b>. Members must be <b>accurate and uncorrelated</b>.</li>
+      <li><b>Bootstrap:</b> draw N with replacement → ~<b>37% left out</b>. <b>Bagging:</b> a deep tree per bootstrap sample + majority vote (lowers variance). <b>Out-of-bag:</b> score each point with the trees that never saw it — free validation.</li>
+      <li><b>Random forest:</b> bagging + a random <b>m = ⌊√D⌋</b> features per split, so the strong feature can't dominate → trees decorrelate, ρ drops.</li></ul>`},
+    {h:"Bias–variance & model selection", html:`<ul>
+      <li>Error = bias² + variance + noise. More flexible models → <b>lower bias, higher variance</b>. Ridge trades a little bias for a larger drop in variance on small data.</li>
+      <li><b>K-fold CV:</b> split into K folds; each round fits on K−1 and validates on 1; the estimate is the average fold error. <b>Choose all settings (and scaling) inside the training folds; the test set is used once at the very end.</b> Scaling on all data before CV = <b>leakage</b> (score looks too good).</li></ul>`},
+    {h:"Metrics", html:`<ul>
+      <li><b>Precision</b> = TP/(TP+FP) (of those flagged, how many are right). <b>Recall</b> = TP/(TP+FN) (of the positives, how many are caught). <b>F1</b> = harmonic mean = 2PR/(P+R), high only when both are.</li>
+      <li><b>Class imbalance:</b> predicting the majority gives high accuracy, zero recall. Remedies: lower the threshold, class weights, resampling — all tuned by CV on training data.</li>
+      <li><b>ROC</b> plots TPR vs FPR over thresholds; <b>AUC</b> = P(a random positive scores above a random negative); 0.5 = random, 1 = perfect.</li></ul>`}
+  ]
+},
+{
+  id:"clust", short:"Clustering & PCA", tag:"L12–L13", title:"Clustering & PCA",
+  blurb:"Unsupervised learning: k-means and DBSCAN find clusters without labels, and PCA finds the directions of largest variance. (Hierarchical clustering and the silhouette score are NOT on the exam.)",
+  notes:[
+    {h:"k-means & DBSCAN", html:`<ul>
+      <li><b>k-means:</b> pick K centroids, then repeat — <b>assign</b> each point to its nearest centroid, <b>move</b> each centroid to the mean of its points — until no point changes. Neither step raises the objective J; the result depends on the start.</li>
+      <li><b>DBSCAN:</b> a <b>core point</b> has ≥ minPts points within eps (itself included); a <b>border point</b> is within eps of a core point; <b>noise</b> is neither. Clusters grow through dense neighborhoods, so DBSCAN finds the number of clusters itself and can recover <b>rings</b> that k-means cannot.</li></ul>`},
+    {h:"PCA", html:`<ul>
+      <li>On <b>centered</b> data, <b>PC1</b> is the unit direction of largest projected variance = the eigenvector of the covariance matrix C with the <b>largest eigenvalue λ₁</b>, and the variance along it is λ₁. Each component keeps its eigenvalue's share of the total variance (scree plot).</li>
+      <li><b>Worked example:</b> C = [[5,3],[3,5]] → eigenvalues <b>8 and 2</b>, eigenvectors (0.707, 0.707) and (0.707, −0.707); PC1 keeps 8/(8+2) = <b>0.8</b> of the variance.</li>
+      <li>PCA ignores labels (unsupervised). <b>Standardize</b> features in different units first, or the largest-variance feature (e.g. price) dominates PC1.</li></ul>`}
+  ]
+},
+{
+  id:"nn", short:"Neural Nets", tag:"L15–L18", title:"Neural Networks",
+  blurb:"The MLP and its activations, output units and losses, counting parameters, universal approximation, backpropagation and vanishing gradients, mini-batch SGD and optimizers, and regularization.",
+  notes:[
+    {h:"The MLP, activations, outputs", html:`<ul>
+      <li>A hidden layer computes z = W₁x + b₁ then an activation (<b>ReLU</b> keeps positives, zeros negatives). <b>Without a nonlinear activation the layers collapse into one linear layer</b> (straight boundary only).</li>
+      <li>Output/loss by task: <b>regression</b> → identity + squared error; <b>2 classes</b> → sigmoid + binary cross-entropy; <b>K classes</b> → softmax (K probabilities summing to 1) + cross-entropy.</li>
+      <li><b>Parameters:</b> each layer has one weight per connection + one bias per unit. 784→128→10 ⇒ (784·128+128)+(128·10+10) = <b>101,770</b>. <b>Universal approximation:</b> one wide-enough ReLU layer can approximate any continuous function — but says nothing about how many units or whether training finds them.</li></ul>`},
+    {h:"Backprop & vanishing gradients", html:`<ul>
+      <li>Backprop applies the chain rule from the loss back to each weight, <b>output layer first</b>. With sigmoid/softmax + cross-entropy the output error is <b>prediction − label</b>. Each weight's gradient = layer error × layer input.</li>
+      <li>An <b>off ReLU unit</b> (negative pre-activation) passes <b>zero gradient</b>. Through many <b>sigmoid</b> layers the slopes (≤ 0.25) multiply, so early layers barely learn — the <b>vanishing gradient</b>; ReLU (slope 1 when on) avoids it.</li></ul>`},
+    {h:"Training: SGD & optimizers", html:`<ul>
+      <li><b>Mini-batch SGD:</b> average the gradient over B random examples (a noisy estimate of the full gradient). An <b>iteration/step</b> = one mini-batch; an <b>epoch</b> = one pass = <b>N/B steps</b>. Smaller batches → noisier → need a smaller η.</li>
+      <li><b>Momentum</b> follows a decaying sum of recent gradients (zigzags less). <b>Adam</b> keeps running averages of the gradient and its square and gives each weight <b>its own step size</b>.</li></ul>`},
+    {h:"Regularization & initialization", html:`<ul>
+      <li><b>Weight decay</b> adds the ridge penalty (step multiplies each weight by 1−ηλ). <b>Early stopping</b> keeps the weights from the lowest-validation-loss epoch. <b>Dropout</b> randomly zeros hidden units in training (kept units rescaled); at test time all units are kept with no rescaling.</li>
+      <li><b>All-equal weights</b> → units stay identical (no symmetry breaking), so init is small and <b>random</b>. <b>He init</b> draws variance 2/n<sub>in</sub> (for ReLU), keeping the spread steady across layers. <b>Batch norm</b> standardizes each unit over the mini-batch then scales/shifts (learned γ, β); at test time it uses running averages.</li></ul>`}
+  ]
+},
+{
+  id:"cnn", short:"CNNs", tag:"L19", title:"Convolutional Neural Networks",
+  blurb:"A shared kernel slides over the image; stride and padding set the output size; parameters don't depend on image size; pooling downsamples with no weights.",
+  notes:[
+    {h:"Convolution & output size", html:`<ul>
+      <li>A <b>kernel</b> (small k×k grid of weights) slides over the input; at each spot it sums weight×pixel products plus a bias, giving a <b>feature map</b>. The <b>same kernel is used everywhere</b>, so a pattern is found wherever it appears.</li>
+      <li><b>Output width:</b> m = ⌊(n + 2p − k)/s⌋ + 1 (round down — a partial window is dropped). Padding p adds p rings of zeros; <b>p = (k−1)/2 with s = 1 keeps the size</b> (e.g. k = 7, p = 3).</li></ul>`},
+    {h:"Parameters & pooling", html:`<ul>
+      <li><b>Parameters:</b> each filter has C<sub>in</sub>·k·k weights + 1 bias; a layer with C<sub>out</sub> filters has C<sub>out</sub>·(C<sub>in</sub>·k·k + 1). This <b>does not depend on the image size</b> (filters are shared). e.g. 24 filters, 3×3, 3 channels → 24·(27+1) = <b>672</b>.</li>
+      <li><b>Max pooling</b> keeps the largest value in each (non-overlapping) 2×2 block: it <b>halves height and width</b>, works per channel, and has <b>no weights</b>. 32×10×10 → 32×5×5.</li></ul>`}
+  ]
+},
+{
+  id:"tfm", short:"Transformers", tag:"L20–L21", title:"Transformers & Language Models",
+  blurb:"Attention as a soft lookup, self-attention with √d_k scaling, multi-head attention and positions, the transformer block (layer norm, residual, MLP), and language models with the causal mask and perplexity.",
+  notes:[
+    {h:"Attention & self-attention", html:`<ul>
+      <li>A transformer reads T tokens of d<sub>model</sub> numbers (image patch or word-piece from byte-pair encoding). <b>Score</b> s<sub>i</sub> = q·k<sub>i</sub>; <b>softmax</b> → weights a<sub>i</sub> summing to 1; <b>output</b> = Σ a<sub>i</sub>v<sub>i</sub> (weighted average of values).</li>
+      <li><b>Self-attention:</b> Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub>; softmax(QKᵀ/<b>√d<sub>k</sub></b>)V. Dividing by √d<sub>k</sub> stops large scores from putting nearly all weight on one key (which would give tiny gradients). Row t of the weight matrix = token t's weights over all T tokens.</li></ul>`},
+    {h:"Heads, positions, the block", html:`<ul>
+      <li><b>Multi-head:</b> h heads side by side, each with its own W<sub>Q/K/V</sub> and width <b>d<sub>k</sub> = d<sub>model</sub>/h</b>; W<sub>O</sub> mixes them back. Each head costs <b>T² scores</b>. Attention ignores order, so a <b>position vector</b> is added before the first block.</li>
+      <li><b>Block:</b> LayerNorm → attention → add input (residual); LayerNorm → per-token MLP → add again. A <b>residual</b> adds the input to the sublayer output (gradient keeps a direct path). <b>Layer norm</b> standardizes the d<sub>model</sub> entries of <b>one token</b> (batch norm uses one unit over a batch). Input and output are both T×d<sub>model</sub>, so blocks stack.</li></ul>`},
+    {h:"Language models", html:`<ul>
+      <li>Each position predicts the next token with a <b>softmax over the vocabulary</b> (M scores); the labels are the text shifted by one. The <b>causal mask</b> sets the scores of later tokens to −∞ before the softmax, so a position can't read what it must predict.</li>
+      <li><b>Perplexity = e<sup>(mean loss)</sup></b>: a uniform guess over M tokens has perplexity <b>M</b>, a perfect model <b>1</b>.</li></ul>`}
+  ]
+}
+];
+
+/* =========================================================
+   QUESTION BANK — mc / ms (multi) / num (calc) / match
+   ========================================================= */
+const QUESTIONS = {
+math:[
+  {t:"mc", q:"Minimizing the sum of squared errors gives the maximum-likelihood weights of a linear model when the independent noise on each target is assumed to be what?",
+   o:["Gaussian, with mean zero and the same variance for every point","Bernoulli, with a probability that depends on the score of each point","Uniform, with mean zero and a fixed width on each side of the line","Laplace, with mean zero and a sharp peak right at zero"],
+   a:0, e:"The Gaussian log-likelihood is a constant minus the SSE, so maximizing it minimizes the SSE. (Laplace noise would give the sum of absolute errors.) (L03 s39; Midterm Q1.)", src:"L03 s39"},
+  {t:"num", q:"Compute the Euclidean (L2) norm of the vector x = (6, 8). Enter the value as a number.",
+   a:10, tol:0.01, e:"‖x‖ = √(6² + 8²) = √(36+64) = √100 = <b>10</b>. (L01 s20; Quiz 1 Q1.)", src:"L01 s20"},
+  {t:"num", q:"Compute the cosine of the angle between a = (2, 1) and b = (1, 2), to two decimals.",
+   a:0.80, tol:0.01, e:"cos θ = (a·b)/(‖a‖‖b‖) = (2+2)/(√5·√5) = 4/5 = <b>0.80</b>. (L01 s21; Midterm Q17.)", src:"L01 s21"},
+  {t:"mc", q:"Which statement about a <b>symmetric</b> matrix (such as a covariance matrix) is true?",
+   o:["It has real eigenvalues and orthonormal eigenvectors","It has complex eigenvalues that come in conjugate pairs","Its eigenvectors are all parallel to one another in every case","It has no eigenvectors unless every one of its entries is positive"],
+   a:0, e:"The spectral theorem: a symmetric matrix has real eigenvalues and orthonormal eigenvectors. A covariance matrix is symmetric, and its eigenvectors are the PCA directions. (L01 s28, L13 s33.)", src:"L01 s28"},
+  {t:"num", q:"The matrix A = [[2, 1], [1, 2]] has two eigenvalues. Enter its <b>largest</b> eigenvalue.",
+   a:3, tol:0.01, e:"Eigenvalues are 3 and 1 (eigenvectors along (1,1) and (1,−1)). Largest = <b>3</b>. (L01 s27; L23 s7.)", src:"L01 s27"},
+  {t:"num", q:"A screening test has sensitivity 0.9 (a sick person tests positive with prob 0.9) and false-positive rate 0.1. Prevalence is 0.1. A person tests positive — what is the probability they are sick, to two decimals?",
+   a:0.50, tol:0.01, e:"P(sick|+) = (0.9·0.1)/(0.9·0.1 + 0.1·0.9) = 0.09/0.18 = <b>0.50</b>. (L02 s11; Quiz 1 Q3.)", src:"L02 s11"},
+  {t:"num", q:"In a factory 4% of parts are defective. A test flags 90% of defective parts and 5% of good parts. One part is flagged — probability it is defective, to two decimals?",
+   a:0.43, tol:0.01, e:"P(def|flag) = (0.04·0.9)/(0.04·0.9 + 0.96·0.05) = 0.036/(0.036+0.048) = 0.036/0.084 = <b>0.43</b>. Good parts far outnumber defective, so many flags are false alarms. (L02 s10–11; Sample S7, Midterm Q20.)", src:"L02 s11"},
+  {t:"mc", q:"Which statement about the KL divergence KL(p‖q) between two distributions is true?",
+   o:["It is never negative, and it is zero only when q equals p","Its two directions KL(p‖q) and KL(q‖p) are always equal","It can be negative, because one term in its sum can be negative","It equals the entropy of p, so it does not depend on q at all"],
+   a:0, e:"KL = H(p,q) − H(p) ≥ 0, zero only when p = q. One term of the sum can be negative but the whole cannot, and the two directions can differ. (L02 s29; Quiz 1 Q4.)", src:"L02 s29"},
+  {t:"num", q:"A biased coin lands heads 90% of the time. Its entropy is about how many bits, to three decimals? (−0.9·log₂0.9 − 0.1·log₂0.1)",
+   a:0.469, tol:0.005, e:"H = −0.9·log₂(0.9) − 0.1·log₂(0.1) ≈ 0.137 + 0.332 = <b>0.469 bits</b> (a fair coin would be 1 bit). (L02 s27; HW1.)", src:"L02 s27"},
+  {t:"mc", q:"Maximum likelihood estimation chooses the parameters that do what?",
+   o:["Make the observed data the most probable under the model","Make every parameter as close to zero as the data allows","Minimize the number of parameters the model has to use","Maximize the entropy of the model's predicted distribution"],
+   a:0, e:"MLE picks the parameters under which the observed data is most probable; e.g. 7 heads in 10 flips gives θ = 0.7. Take the log (product → sum) and maximize. (L02 s22–23; L23 s9.)", src:"L02 s23"}
+],
+reg:[
+  {t:"mc", q:"Three points with feature x = 1, 2, 3 have targets y = 10, 8, 3. A line predicts ŷ = 9, 6, 3. The residual is y − ŷ. Which list gives the three residuals?",
+   o:["(1, 2, 0)","(−1, −2, 0)","(9, 6, 3)","(1, 4, 0)"],
+   a:0, e:"Residuals = y − ŷ = (10−9, 8−6, 3−3) = <b>(1, 2, 0)</b>. (L03 s14; Quiz 1 Q5.)", src:"L03 s14"},
+  {t:"mc", q:"For a design matrix X (one row per example, one column per feature), XᵀX is invertible exactly when…",
+   o:["the columns of X are linearly independent","X has more rows than it has columns","every entry of X is different from zero","X is a square matrix with equal sides"],
+   a:0, e:"If some weighted combination of the columns gives the zero vector, XᵀX can't be inverted. More rows, nonzero entries, or a square shape don't rule that out. (L01 s36, L03 s28; Quiz 1 Q2.)", src:"L03 s28"},
+  {t:"mc", q:"A design matrix has a ones column, temperature in °C, and the same temperature in °F (= 1.8·°C + 32). A classmate solves the normal equations. What is true?",
+   o:["XᵀX is singular, because the °F column is a combination of the other two","XᵀX is invertible, because °C and °F hold different numbers in every row","The solve fails only because X has far more rows than it has columns","The solve works once every column is standardized to mean 0, variance 1"],
+   a:0, e:"The °F column = 1.8·(°C column) + 32·(ones column), so the columns are linearly dependent and XᵀX is singular. Standardizing leaves them dependent. (L03 s43; Quiz 1 Q6.)", src:"L03 s43"},
+  {t:"mc", q:"Four polynomials are scored by RMSE: deg 1 (train 5.0, test 5.2), deg 2 (3.1, 3.3), deg 3 (3.0, 3.8), deg 6 (0.9, 12.4). Which degree generalizes best, and why?",
+   o:["Degree 2, because its test error 3.3 is the lowest of the four","Degree 6, because its training error 0.9 is the lowest of the four","Degree 3, because it is the largest degree with a test error below 4","Degree 1, because the simplest model is always the safest choice to make"],
+   a:0, e:"Choose by the lowest test error — degree 2. Degree 6 has the lowest training error but test 12.4, so it overfits. (L04 s19; Quiz 1 Q7.)", src:"L04 s19"},
+  {t:"mc", q:"Ridge regression minimizes the squared error plus λ·Σw². As λ grows, what happens to the fitted weights?",
+   o:["They shrink toward zero, because a nonzero weight costs more as λ grows","They grow, because a larger penalty lets the curve fit the training data better","They are set to exactly zero one at a time as λ keeps on growing","They stay the same, because λ changes only the intercept of the model"],
+   a:0, e:"A larger λ makes every nonzero weight cost more, so ridge shrinks them toward zero. Setting weights to <i>exactly</i> zero is what the lasso does. (L04 s23, s27, s31; Quiz 1 Q8.)", src:"L04 s23"},
+  {t:"mc", q:"How does the lasso penalty (λ·Σ|w|) differ from ridge?",
+   o:["It can set weights exactly to zero, because its diamond region has corners on the axes","It shrinks weights only toward zero but never reaches it, unlike the ridge penalty","It penalizes the intercept as well, which the ridge penalty deliberately leaves out","It adds the squared weights, while ridge adds the absolute values of the weights"],
+   a:0, e:"Lasso's allowed-weight region is a diamond with corners on the axes, so the optimum often lands on an axis → a weight of exactly 0 (feature selection). Ridge only shrinks toward 0. (L04 s27–28.)", src:"L04 s27"},
+  {t:"mc", q:"Gradient descent runs with a fixed learning rate. The loss grows every step and the weights jump across the minimum, farther each time. Best fix?",
+   o:["Lower the learning rate, so each step moves a shorter distance","Raise the learning rate, so the steps cross the bowl faster","Run many more steps, so the loss has time to turn back down","Start from another point, so that the first gradient is smaller"],
+   a:0, e:"Each step overshoots the minimum, so a smaller learning rate fixes it. (L04 s38–39; Midterm Q2.)", src:"L04 s38"},
+  {t:"num", q:"Gradient descent minimizes L(w) = w², starting at w = 5 with learning rate η = 0.1. What is w after one step?",
+   a:4, tol:0.01, e:"∇L = 2w = 10 at w = 5; step = η·∇L = 0.1·10 = 1.0; w ← 5 − 1.0 = <b>4.0</b>. (L04 s36; Sample S8.)", src:"L04 s36"},
+  {t:"ms", q:"A degree-12 polynomial fit by least squares to 25 points has train RMSE 0.6 and test RMSE 11.3. Which changes are likely to lower the test RMSE? Select all that apply.",
+   o:["Add a ridge penalty, with λ chosen by cross-validation on the training data","Use a lower degree, chosen by cross-validation on the training data","Raise the degree to 15, so the curve follows the training points more closely","Run gradient descent for more steps after the least-squares fit converges","Remove the intercept w₀ so the fitted curve passes through the origin"],
+   a:[0,1], e:"Train 0.6 vs test 11.3 is overfitting; a ridge penalty or a lower degree (both tuned by CV) reduce variance. A higher degree overfits more; extra steps and dropping the intercept don't help. (L04 s17, s23, s25; Midterm Q13.)", src:"L04 s25"}
+],
+clf:[
+  {t:"mc", q:"Logistic regression turns a score into a probability with the sigmoid σ(z) = 1/(1+e⁻ᶻ). What is the exact range of its output?",
+   o:["Between 0 and 1","Any real number","Between −1 and 1","Between 0 and infinity"],
+   a:0, e:"The denominator 1+e⁻ᶻ is always above 1, so the output is always above 0 and below 1. (L05 s13–15; Quiz 1 Q10.)", src:"L05 s15"},
+  {t:"num", q:"A logistic model has weights w = (1, 1) and intercept b = −1. For input x = (1, 1), compute the predicted probability of class 1, to two decimals. (σ(1) ≈ 0.731)",
+   a:0.73, tol:0.01, e:"Score z = 1·1 + 1·1 − 1 = 1; p = σ(1) = 1/(1+e⁻¹) ≈ <b>0.73</b>. (L05 s15; Midterm Q18.)", src:"L05 s15"},
+  {t:"mc", q:"In logistic regression a feature has weight w. Raising that feature by one unit (others fixed) does what to the odds of class 1?",
+   o:["Multiplies them by e^w","Adds w to them","Multiplies them by w","Adds e^w to them"],
+   a:0, e:"One more unit adds w to the log-odds, which multiplies the odds by e^w. (L05 s17; Midterm Q3.)", src:"L05 s17"},
+  {t:"num", q:"A perceptron's line has weight vector with ‖w‖ = 5. A point has score z = wᵀx + b = −10. How far is the point from the line? Enter the distance as a number.",
+   a:2, tol:0.01, e:"Distance = |z|/‖w‖ = 10/5 = <b>2.0</b> (the negative score puts it on the negative side). (L06 s7; Midterm Q5.)", src:"L06 s7"},
+  {t:"mc", q:"The perceptron visits a training point its current line already classifies correctly. What does the update do?",
+   o:["It leaves the weights and the bias exactly as they were before","It adds the label times the point to the weights and the bias","It moves the weights and the bias toward the point by one step","It halves the step size used for the weights and the bias"],
+   a:0, e:"The perceptron changes w and b <b>only on a mistake</b> (a point with yz ≤ 0). (L06 s15; Midterm Q4.)", src:"L06 s15"},
+  {t:"mc", q:"A hard-margin SVM separates the data. A point with yz = 3 (far outside the street) is deleted and the SVM refit. What happens to the boundary?",
+   o:["It stays exactly the same, because only the support vectors decide where it sits","It moves toward where the point was, because one fewer point pushes on it","It moves and the margin grows, because the deleted point was a support vector","It stays put but the street widens, since one fewer point must stay out of it"],
+   a:0, e:"Support vectors have yz = 1; a point with yz = 3 is outside the street and doesn't affect the boundary. (L07 s9–10, s15; Quiz 2 Q2.)", src:"L07 s10"},
+  {t:"mc", q:"A soft-margin SVM is retrained with C lowered from 5 to 0.05. What is the usual effect on the street and the number of support vectors?",
+   o:["The street widens, and the number of support vectors rises","The street narrows, and the number of support vectors falls","The street widens, and the number of support vectors falls","The street narrows, and the number of support vectors rises"],
+   a:0, e:"A small C makes slack cheap, so the street widens and more points fall on or inside it, becoming support vectors. (L07 s20–21; Midterm Q6.)", src:"L07 s20"},
+  {t:"mc", q:"In an SVM, what does a kernel K(x, u) compute?",
+   o:["The dot product φ(x)ᵀφ(u) of the mapped features, without ever building them","The ordinary Euclidean distance measured between the two raw input points x and u","The number of support vectors that lie between the points x and u","The margin of the separating line measured at the midpoint of x and u"],
+   a:0, e:"The SVM uses features only through dot products; a kernel returns φ(x)ᵀφ(u) directly, giving curved boundaries without computing the mapped features. (L07 s31–32.)", src:"L07 s31"},
+  {t:"mc", q:"In kNN, k is raised step by step from 1 toward the number of training points. How does the decision boundary change?",
+   o:["It gets smoother, until every point is given the overall majority class","It gets more jagged and irregular, until tiny islands form around individual single points","It stays the same, until k passes the number of classes","It turns straight, once k passes the number of features"],
+   a:0, e:"More neighbors vote, so the boundary smooths out; with every point voting, every prediction is the majority class. (L08 s14; Midterm Q7.)", src:"L08 s14"},
+  {t:"num", q:"A decision-tree node holds 10 cars: 3 are European and 7 are not. Compute the Gini impurity, to two decimals.",
+   a:0.42, tol:0.01, e:"Gini = 1 − (0.3² + 0.7²) = 1 − (0.09 + 0.49) = 1 − 0.58 = <b>0.42</b>. (L08 s27; Quiz 2 Q4, Midterm 2 Q18.)", src:"L08 s27"},
+  {t:"mc", q:"Which change makes a decision tree's predictions vary more from one training set to another (higher variance)?",
+   o:["Letting the tree grow to a larger maximum depth","Limiting the tree to a much smaller maximum depth","Averaging the tree with many other bagged trees","Training the same tree on many more examples"],
+   a:0, e:"A deeper tree fits each training set more closely, so its predictions move more from one set to the next — more variance, more overfitting. (L08 s36, L10 s21; Midterm Q8.)", src:"L08 s36"}
+],
+ens:[
+  {t:"num", q:"A bootstrap sample of N examples is drawn with replacement (N large). About what share of the examples is left out of the sample? Enter a decimal to two places.",
+   a:0.37, tol:0.02, e:"An example is missed in all N draws with probability (1−1/N)^N → 1/e ≈ <b>0.37</b> (so ~63% appear). (L09 s15; Sample S3, Midterm Q12.)", src:"L09 s15"},
+  {t:"mc", q:"A bagged ensemble of 100 deep trees barely improves when 400 more are added. Which change is most likely to lower the held-out error further?",
+   o:["Let each split use a random subset of features, because more varied trees average better","Add 1000 more bagged trees, because averaging over more trees always keeps lowering the overall variance","Let each split consider every feature, so the strongest feature wins each split","Draw each bootstrap sample without replacement, so each tree sees all examples"],
+   a:0, e:"Averaging more trees only shrinks variance down to ρσ². A random feature subset at each split (a random forest) <b>lowers ρ</b>, so the trees decorrelate and the error can fall further. (L09 s7, s25–26; Quiz 2 Q6.)", src:"L09 s26"},
+  {t:"mc", q:"What is the out-of-bag (OOB) estimate in bagging?",
+   o:["Scoring each example with only the trees whose bootstrap sample never included it","The error measured on a completely separate validation set that was set aside before any training began","The average training error of all the bagged trees on their own samples","The error of the single deepest tree in the ensemble on the full data"],
+   a:0, e:"Each example is scored by the ~37% of trees that never saw it, giving a validation-like estimate with no data set aside. (L09 s21; Quiz 2 Q11.)", src:"L09 s21"},
+  {t:"mc", q:"The variance of an average of M models is ρσ² + (1−ρ)σ²/M. What does this say an ensemble needs?",
+   o:["Members that are accurate and as uncorrelated as possible","As many members as possible, since variance always falls to zero","Members that are all highly correlated so they agree with each other","Exactly one deep member, since averaging cannot help the variance"],
+   a:0, e:"More members shrink only the second term, so the variance floor is ρσ² — the members must be accurate and as uncorrelated (low ρ) as possible. (L09 s7; L23 s26.)", src:"L09 s7"},
+  {t:"mc", q:"Bagging averages the predictions of many deep trees, each on its own bootstrap sample. Which part of the error does this averaging mainly reduce?",
+   o:["The variance, because the different errors of the trees partly cancel","The bias, because each tree in the average is grown deeper","The label noise, because each bootstrap sample leaves some labels out","The training error, because every tree sees every training example"],
+   a:0, e:"Averaging many predictions lowers their variance, and a deep tree's error is mostly variance. (L09 s6, s18; Midterm 2 Q9.)", src:"L09 s18"},
+  {t:"num", q:"A classifier flags 20 cars as European, and 15 of those 20 really are European. Compute the precision, to two decimals.",
+   a:0.75, tol:0.01, e:"Precision = TP/(TP+FP) = 15/20 = <b>0.75</b>. (L11 s13; Quiz 2 Q9.)", src:"L11 s13"},
+  {t:"num", q:"A spam filter flags 50 emails, and 40 of them are spam. The test set holds 80 spam emails in all. Compute the F1 score, to two decimals.",
+   a:0.62, tol:0.01, e:"Precision = 40/50 = 0.8; recall = 40/80 = 0.5; F1 = 2·0.8·0.5/(0.8+0.5) = 0.8/1.3 = <b>0.62</b>. (L11 s14, s16; Sample S6.)", src:"L11 s16"},
+  {t:"num", q:"A classifier has 18 true positives, 2 false positives, 22 false negatives and 158 true negatives. Compute the F1 score, to two decimals.",
+   a:0.60, tol:0.01, e:"Precision = 18/20 = 0.9; recall = 18/40 = 0.45; F1 = 2·0.9·0.45/(0.9+0.45) = 0.81/1.35 = <b>0.60</b>. (L11 s13–16; Midterm Q19.)", src:"L11 s16"},
+  {t:"mc", q:"What does the ROC AUC measure?",
+   o:["The probability a random positive scores above a random negative","The share of all predictions that the model gets exactly correct","The precision of the model at the single threshold of 0.5","The area of the confusion matrix's true-positive cell"],
+   a:0, e:"AUC is the probability that a random positive ranks above a random negative (ties count ½): 0.5 is random, 1 is perfect. (L11 s34; Quiz 2 Q11.)", src:"L11 s34"},
+  {t:"mc", q:"In a test set only 2% of examples are positive, and a model predicts negative for every example. What are its accuracy and recall?",
+   o:["Accuracy 0.98 and recall 0","Accuracy 0.98 and recall 1","Accuracy 0.02 and recall 0","Accuracy 0.02 and recall 1"],
+   a:0, e:"Every negative is right → accuracy 0.98; no positive is found → recall 0. This is why accuracy misleads under class imbalance. (L11 s8, s14; Midterm Q10.)", src:"L11 s8"},
+  {t:"mc", q:"A classmate standardizes features using the mean and SD of all 392 cars, then runs 5-fold CV. What is true of the CV score?",
+   o:["It can look too good, because held-out-fold cars helped set the scaling step","Nothing is wrong, because the scaling uses features and never the labels","It can look too poor, because standardizing discards the units kNN needs","Nothing is wrong, because the five folds average out any scaling effect"],
+   a:0, e:"That is <b>leakage</b> even without labels: each round must compute the mean/SD on its training folds only. (L10 s50; Quiz 2 Q8.)", src:"L10 s50"},
+  {t:"mc", q:"Which use of the test set keeps its error a fair estimate of error on new data?",
+   o:["Score the final chosen model on it once, at the very end of the work","Score several models on it and then keep the one with the lowest error","Add it to the training folds once so cross-validation has more data","Use it once to choose the number of folds K for cross-validation"],
+   a:0, e:"All settings are chosen by CV on the training data; the test set gives exactly one final score. Using it to choose anything turns it into a validation set. (L10 s43; Midterm Q9.)", src:"L10 s43"}
+],
+clust:[
+  {t:"mc", q:"k-means repeats two steps until the clusters stop changing. What are they?",
+   o:["Assign each point to its nearest centroid, then move each centroid to the mean of its points","Mark the points that have many close neighbors as core points, then grow a separate cluster out from each one","Project each point onto the first principal component, then split at the median","Fit one line through all the points, then split them by which side they fall on"],
+   a:0, e:"k-means alternates assignment and centroid-update until no point changes cluster; neither step raises J. Growing clusters from core points is DBSCAN. (L12 s6–9; Midterm 2 Q6.)", src:"L12 s7"},
+  {t:"mc", q:"Points lie on two rings, a small ring inside a large one. Which method can recover the two rings as clusters?",
+   o:["DBSCAN, with a suitable eps and minPts for the ring points","k-means with K = 2 and a good set of starting centroids","k-means with K = 4, so each ring can take two clusters","PCA with one component, keeping the direction of largest spread"],
+   a:0, e:"DBSCAN follows each ring through dense neighborhoods; k-means cuts both rings by nearest centroid, and PCA is not a clustering method. (L12 s27; Midterm Q11.)", src:"L12 s27"},
+  {t:"mc", q:"In DBSCAN, what makes a point a <b>core point</b>?",
+   o:["It has at least minPts points within distance eps of it, itself included","It lies within eps of some core point but is not itself a core point","It is farther than eps from every other point in the data set","It is the mean of all the points that were assigned to its cluster"],
+   a:0, e:"A core point has ≥ minPts neighbors within eps (itself counted). A border point is near a core point without being one; noise is neither. (L12 s25; Midterm 2 matching.)", src:"L12 s25"},
+  {t:"mc", q:"On centered data with covariance matrix C, what is the first principal component (PC1)?",
+   o:["The eigenvector of C with the largest eigenvalue — the direction of largest variance","The eigenvector of C with the smallest eigenvalue, where the data varies least","The average of all the data points after they have been centered at the origin","The direction chosen using the class labels to separate the classes best"],
+   a:0, e:"PC1 is the unit direction of largest projected variance = the top-eigenvalue eigenvector of C; the variance along it equals λ₁. PCA ignores labels. (L13 s33; Midterm Q16.)", src:"L13 s33"},
+  {t:"num", q:"Centered data has covariance matrix C = [[5, 3], [3, 5]], with eigenvalues 8 and 2. What fraction of the total variance does PC1 keep? Enter a decimal.",
+   a:0.8, tol:0.01, e:"PC1 takes the largest eigenvalue's share: 8/(8+2) = <b>0.8</b>. (L13 s43; HW4.)", src:"L13 s43"},
+  {t:"mc", q:"PCA is run on the raw values of two house features: price (varies by tens of thousands) and rooms (varies by a few). What is PC1 most likely to be?",
+   o:["Nearly the price axis, because price has by far the largest variance","The diagonal, because PCA always weights both features equally","Nearly the rooms axis, because rooms change in whole steps","A random direction, because PCA ignores the units entirely"],
+   a:0, e:"PC1 follows the largest variance; price's huge spread dominates, so PC1 lies nearly on the price axis. Standardize first. (L13 s59; Sample S4.)", src:"L13 s59"},
+  {t:"mc", q:"Which statement about PCA is <b>false</b>?",
+   o:["PCA uses the class labels of the points to choose its directions","The components are orthogonal to one another, each with length one","The variance of the scores along each component equals its eigenvalue","Standardizing features whose variances differ changes the components"],
+   a:0, e:"PCA is <b>unsupervised</b> — it ignores labels. The other three statements are true. (L13 s33, s38, s59; Midterm Q16.)", src:"L13 s33"},
+  {t:"match", q:"Match each description to the method it describes. Some methods match nothing.",
+   items:["Averages trees grown on bootstrap samples, with a random feature subset at every split","Assigns points to the nearest centroid, then moves each centroid to the mean of its points","Grows clusters from points with at least minPts neighbors within distance eps","Finds the unit direction of largest variance of the projected data"],
+   terms:["Random forest","k-means","DBSCAN","PCA","kNN (majority vote of k nearest points)"],
+   a:[0,1,2,3], e:"1 random forest, 2 k-means, 3 DBSCAN, 4 PCA. kNN (and Lasso, the perceptron) match nothing here. (L09 s26, L12 s6/s25, L13 s33; Sample S5.)", src:"Sample S5"}
+],
+nn:[
+  {t:"mc", q:"An MLP has two hidden layers with ReLU. Someone removes every ReLU but keeps all the weights. What can the network now compute?",
+   o:["Only a linear function, the same as one single linear layer","Any curved function, so it still matches the network with ReLU","Only a constant, so it gives the same output for every input","Only the identity, so its output always equals its input"],
+   a:0, e:"Without an activation, a stack of weighted sums collapses into one weighted sum plus a bias — a single linear layer (a straight boundary). (L15 s21; Sample S11, Midterm 2 Q7.)", src:"L15 s21"},
+  {t:"num", q:"A network has 2 inputs, 2 hidden ReLU units, 1 linear output. W₁ rows are (1, −1) and (−2, 1); b₁ = (0, 1); output w₂ = (3, 2), b₂ = −1; input x = (2, 1). Compute the output.",
+   a:2, tol:0.01, e:"z₁ = 1·2 + (−1)·1 + 0 = 1 → ReLU 1; z₂ = (−2)·2 + 1·1 + 1 = −2 → ReLU 0 (off). Output = 3·1 + 2·0 − 1 = <b>2</b>. (L15 s12–13; Sample S12.)", src:"Sample S12"},
+  {t:"num", q:"A network ends in a softmax over 3 classes with cross-entropy. For one example p = (0.2, 0.7, 0.1) and the true class is 2. The last hidden layer gives h = (2, 0.5). Compute the gradient of the loss for the weight from hidden unit 1 to output unit 2.",
+   a:-0.6, tol:0.01, e:"Output error δ₂ = p₂ − y₂ = 0.7 − 1 = −0.3; gradient = δ₂·h₁ = −0.3·2 = <b>−0.6</b> (negative, so descent raises this weight). (L16 s25, s57; Sample S13.)", src:"Sample S13"},
+  {t:"mc", q:"A network sorts each image into one of 10 classes. Which output layer and loss fit best?",
+   o:["A softmax output with 10 units and the cross-entropy loss","A sigmoid output with 1 unit and the squared-error loss","A ReLU output with 10 units and the hinge loss","A tanh output with 10 units and the mean-squared-error loss"],
+   a:0, e:"Ten classes need ten probabilities summing to 1 (softmax), with cross-entropy as its loss. (Two classes would use sigmoid + binary cross-entropy.) (L15 s49–50; Midterm 2 Q8.)", src:"L15 s50"},
+  {t:"mc", q:"A network has ReLU hidden units; for one example hidden unit 1 has pre-activation −3. What are the gradients of the weights into unit 1 for this example?",
+   o:["Zero, because ReLU is flat for any negative pre-activation","Negative, because the pre-activation of unit 1 is negative","Equal to the output error, because it passes straight back","Large, because ReLU unit 1 is far below its threshold at 0"],
+   a:0, e:"ReLU has slope 0 for a negative pre-activation, so the unit's error is 0 and so are its incoming weight gradients — an “off” unit passes no gradient. (L16 s24–31; Quiz 3 Q6.)", src:"L16 s24"},
+  {t:"mc", q:"Backpropagation computes an error for every layer. In which order?",
+   o:["The output layer first, then each earlier layer in turn","The input layer first, then each later layer in turn","Every layer at the same time, each from its own input","A random order of the layers, chosen fresh for each example"],
+   a:0, e:"The backward pass starts with the output error and carries it back through each layer's weights and activation slope. (L16 s10–11, s32; Quiz 3 Q5.)", src:"L16 s32"},
+  {t:"mc", q:"A network has many hidden layers of sigmoid units with moderate weights. Before training, how does the weight gradient in layer 1 compare with layer 6?",
+   o:["Much smaller, because every sigmoid slope is at most 0.25","Much larger, because errors from 5 later layers add up there","About the same, because each layer multiplies the error by 1","Zero, because sigmoid units always saturate before training"],
+   a:0, e:"Each sigmoid layer multiplies the error by a slope ≤ 0.25, so it shrinks layer by layer — the vanishing gradient. ReLU (slope 1 when on) avoids it. (L16 s55–60; Quiz 3 Q8, Sample S19.)", src:"L16 s55"},
+  {t:"num", q:"Training uses 48,000 images in full mini-batches of 64. How many steps make one epoch?",
+   a:750, tol:0, e:"One step = one mini-batch, so 48,000 / 64 = <b>750</b> steps per epoch. (L17 s8–10; Quiz 3 Q9.)", src:"L17 s8"},
+  {t:"num", q:"A fully-connected network is 784 → 128 → 10 (each layer has a weight per connection plus one bias per unit). How many parameters in total?",
+   a:101770, tol:0, e:"(784·128 + 128) + (128·10 + 10) = 100,480 + 1,290 = <b>101,770</b>. (L15 s34; L23 s44.)", src:"L15 s34"},
+  {t:"mc", q:"Plain SGD uses one learning rate for every weight. What does Adam change about each weight's step?",
+   o:["It divides each step by the recent size of that weight's own gradient","It adds the same fixed amount to every weight at each new step","It doubles the learning rate for every weight after each epoch","It skips any weight whose own gradient is small at a given step"],
+   a:0, e:"Adam divides each weight's step by the square root of a running average of its squared gradients, so each weight gets its own step size. (L17 s48–50; Quiz 3 Q10.)", src:"L17 s49"},
+  {t:"ms", q:"A network reaches training accuracy 1.00 but validation accuracy 0.82. Which changes target this gap? Select all that apply.",
+   o:["Add weight decay to the loss","Add dropout to the hidden layers","Keep the weights from the epoch with the lowest validation loss","Train for many more epochs while keeping exactly the same learning rate throughout","Pick the number of epochs with the lowest training loss"],
+   a:[0,1,2], e:"Training 1.00 vs validation 0.82 is overfitting; weight decay, dropout, and early stopping all regularize. More epochs or epochs picked on training loss fit the training data harder. (L18 s6, s13, s17; Sample S14.)", src:"Sample S14"},
+  {t:"mc", q:"Why are a network's starting weights set to small <b>random</b> values rather than all the same value?",
+   o:["Units with equal weights get equal updates, so they stay copies of each other","Random values make the loss convex, so descent finds the global minimum","Equal weights make the forward pass slower, since each unit is computed twice","Random values remove the need for a learning rate in the first few epochs"],
+   a:0, e:"Equal weights make units compute the same value and receive the same gradient, so they never learn different features — random init breaks the symmetry. (L18 s25–27; Midterm 2 Q11.)", src:"L18 s25"},
+  {t:"mc", q:"A network with batch normalization now classifies the test set. Which mean and variance does each batch-norm layer use?",
+   o:["The running averages of the batch means and variances kept during training","The mean and the variance computed from the current batch of test images being classified","A fixed mean of 0 and variance of 1, set before training started","The mean and variance of the last mini-batch seen during training"],
+   a:0, e:"Using running averages from training makes one image's output independent of the other test images. (L18 s35; Quiz 4 Q5.)", src:"L18 s35"}
+],
+cnn:[
+  {t:"num", q:"A convolution layer reads a 50×50 image with a 5×5 kernel, padding 1 and stride 2. What is the width of the output map?",
+   a:24, tol:0, e:"m = ⌊(n + 2p − k)/s⌋ + 1 = ⌊(50 + 2 − 5)/2⌋ + 1 = ⌊47/2⌋ + 1 = 23 + 1 = <b>24</b> (round down — a partial window is dropped). (L19 s18; Sample S15.)", src:"L19 s18"},
+  {t:"num", q:"A 20×20 grayscale image goes through a 5×5 kernel with stride 1 and no padding. What is the output height/width?",
+   a:16, tol:0, e:"(20 + 0 − 5)/1 + 1 = <b>16</b>. (L19 s18; Midterm 2 Q12.)", src:"L19 s18"},
+  {t:"num", q:"A convolution layer reads a color image (3 channels) with 24 filters of 3×3, each with a bias. How many parameters?",
+   a:672, tol:0, e:"Each filter: 3·3·3 = 27 weights + 1 bias = 28; total = 24·28 = <b>672</b> (independent of image size). (L19 s26; Sample S16.)", src:"L19 s26"},
+  {t:"num", q:"A convolution layer has 10 filters of 3×3 and reads an input with 4 channels (each filter has a bias). How many parameters?",
+   a:370, tol:0, e:"Each filter: 4·3·3 = 36 weights + 1 bias; total = 10·36 + 10 = <b>370</b>. (L19 s26; Quiz 4 Q9.)", src:"L19 s26"},
+  {t:"mc", q:"A grayscale convolution layer has 12 filters of 5×5. The images grow from 40×40 to 120×120. What happens to the layer's parameter count?",
+   o:["It stays the same, because the filters are shared across all positions","It grows 9 times, just as the number of pixels in the image does","It grows 3 times, just as the width of the image does","It falls, because each filter now covers less of the image"],
+   a:0, e:"Parameters = 12·(1·25) + 12 = 312 for any image size — a convolution shares its filters across all positions. (L19 s25–26; Quiz 4 Q8.)", src:"L19 s26"},
+  {t:"mc", q:"Why add padding of 3 (three rings of zeros) to a layer with a 7×7 kernel and stride 1?",
+   o:["So the output map has the same height and width as the input","So the kernel needs fewer weights for the pixels near the border","So the window moves two pixels at a time across the input","So the output keeps only the largest value of each block"],
+   a:0, e:"Output width = (n + 6 − 7)/1 + 1 = n, so p = (k−1)/2 keeps the size. (L19 s17–18; Quiz 4 Q7.)", src:"L19 s18"},
+  {t:"mc", q:"A max-pooling layer with 2×2 blocks and stride 2 receives 32 feature maps of 10×10. What is the output shape (channels × height × width)?",
+   o:["32 × 5 × 5","16 × 10 × 10","32 × 9 × 9","16 × 5 × 5"],
+   a:0, e:"Max pooling halves height and width and works per channel: (10−2)/2 + 1 = 5, so <b>32 × 5 × 5</b>. It has no weights. (L19 s33; Quiz 4 Q10.)", src:"L19 s33"},
+  {t:"mc", q:"A 3×3 kernel weights the left column +1, middle 0, right column −1. Where does it give a large positive output?",
+   o:["Where the image changes from bright on the left to dark on the right","Where the image is evenly bright across the whole window","Where the image changes from dark on the left to bright on the right","Where the image changes from dark at the top to bright at the bottom"],
+   a:0, e:"Each output is (left column − right column) summed down the rows, so bright-left/dark-right gives a large positive value — a vertical-edge detector. (L19 s12; Quiz 4 Q6.)", src:"L19 s12"}
+],
+tfm:[
+  {t:"mc", q:"In attention a query is compared with every key. Where do the attention weights come from?",
+   o:["The softmax of the scaled dot products of the query with the keys","The softmax of the dot products of the values with each other","The average of the keys, with every key counted equally","The largest entry of each value vector, over the number of tokens"],
+   a:0, e:"Each key's score is its scaled dot product with the query; the softmax of the scores gives the weights, and the output is Σ a_i v_i. (L20 s11–12; Quiz 5 Q1.)", src:"L20 s12"},
+  {t:"num", q:"One token's scaled attention scores against three keys are (0, 2, 3). Using e²=7.389 and e³=20.086, compute its largest attention weight, to two decimals.",
+   a:0.71, tol:0.01, e:"Softmax: denominators e⁰+e²+e³ = 1 + 7.389 + 20.086 = 28.475; largest = 20.086/28.475 = <b>0.71</b>. (L20 s12; Sample S17.)", src:"Sample S17"},
+  {t:"mc", q:"Scaled dot-product attention divides each query·key score by √d_k before the softmax. Why?",
+   o:["So that large scores do not put almost all of the weight on one key","So that the weights in each row of the matrix add up to exactly 1","So that every score becomes a positive number before the softmax","So that the layer needs fewer parameters for a long input sequence"],
+   a:0, e:"Scores spread with √d_k; a softmax with nearly all weight on one key has tiny gradients, so dividing by √d_k restores a useful spread. (L20 s23–24; Quiz 5 Q3.)", src:"L20 s24"},
+  {t:"num", q:"A multi-head attention layer has width d_model = 512 and h = 8 heads. What is the query/key width d_k of each head?",
+   a:64, tol:0, e:"d_k = d_model / h = 512 / 8 = <b>64</b>. (L20 s35; Quiz 5 Q4.)", src:"L20 s35"},
+  {t:"mc", q:"A transformer adds a position vector to each token before the first block. What does this make possible?",
+   o:["Using the order of the tokens, which attention alone ignores","Using fewer parameters than a model without position vectors","Skipping the softmax, since the positions already rank the tokens","Reading longer texts, since positions remove attention's cost"],
+   a:0, e:"Shuffling the tokens only reorders attention's outputs, so order must come from the added position vectors. (L20 s41–42; Quiz 5 Q5.)", src:"L20 s41"},
+  {t:"mc", q:"Each sublayer of a transformer block is wrapped in a residual connection. What does it compute?",
+   o:["It adds the sublayer's input to the sublayer's output","It replaces the sublayer's input with the sublayer's output","It multiplies the sublayer's output by the sublayer's input","It scales the sublayer's input with a new learned weight"],
+   a:0, e:"Output = input + sublayer(input), so the sublayer learns only a change and the gradient keeps a direct path (slope 1) back. (L20 s47; Quiz 5 Q6.)", src:"L20 s47"},
+  {t:"mc", q:"Layer normalization in a transformer standardizes which numbers together?",
+   o:["The d_model entries of a single token","One unit's values over the examples of a mini-batch","All the weights of the layer, rescaled to length one","The labels of the mini-batch, shifted to mean zero"],
+   a:0, e:"Layer norm uses one token's own d_model entries, so it needs no batch. (Batch norm instead uses one unit over a mini-batch.) (L20 s49; Quiz 5 Q7.)", src:"L20 s49"},
+  {t:"mc", q:"A language model is trained on all positions of a window at once. What does the causal mask stop?",
+   o:["Each position from reading the token it predicts and the later ones","Each position from reading its own token and the earlier ones","The softmax from producing weights that add up to one","The model from updating the weights of the very first block"],
+   a:0, e:"Scores of later positions are set to −∞ before the softmax, so a position cannot read the token it must predict. (L21 s22; Quiz 5 Q8.)", src:"L21 s22"},
+  {t:"num", q:"A language model guesses each next character uniformly at random from a vocabulary of 50 characters. What is its perplexity?",
+   a:50, tol:0, e:"A uniform guess over M tokens has perplexity exactly M, here <b>50</b> (a perfect model has perplexity 1). (L21 s55; Quiz 5 Q9.)", src:"L21 s55"},
+  {t:"match", q:"Match each description to the term it describes. One term matches nothing.",
+   items:["A learned table that gives each token id its vector","Merging the most frequent neighboring pair repeatedly to build a vocabulary","Each token's output is a weighted average of all tokens' values, itself included","Several attention computations side by side, each with its own Q, K and V matrices"],
+   terms:["Embedding","Byte-pair encoding","Self-attention","Multi-head attention","Max pooling"],
+   a:[0,1,2,3], e:"1 embedding, 2 byte-pair encoding, 3 self-attention, 4 multi-head attention. Max pooling (a CNN operation) matches nothing. (L20 s18/s35, L21 s12/s16/s20; Quiz 5 Q11.)", src:"Quiz 5 Q11"}
+]
+};
+
+/* =========================================================
+   RENDER + GRADING
+   ========================================================= */
+const TYPE_LABEL = {mc:"Multiple Choice", ms:"Multiple Answer", num:"Compute", match:"Matching", sa:"Worked Solution"};
+const SCORED = {mc:1, ms:1, num:1, match:1, sa:0};
+
+const store=(()=>{try{const t="__t";localStorage.setItem(t,"1");localStorage.removeItem(t);return localStorage;}catch(e){return null;}})();
+const KEY="mlf-progress-v1";
+let state={}; try{ if(store) state=JSON.parse(store.getItem(KEY)||"{}"); }catch(e){ state={}; }
+function save(){ try{ store && store.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let flags={}; try{ if(store) flags=JSON.parse(store.getItem("mlf-flags")||"{}"); }catch(e){ flags={}; }
+function saveFlags(){ try{ store && store.setItem("mlf-flags", JSON.stringify(flags)); }catch(e){} }
+
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function seededPerm(n, seed){
+  let a=seed>>>0;
+  const rnd=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+  const idx=Array.from({length:n},(_,i)=>i);
+  for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return idx;
+}
+function qid(sec,i){ return sec+"-"+i; }
+function arrEq(a,b){ if(!a||!b||a.length!==b.length) return false; const x=[...a].sort(),y=[...b].sort(); return x.every((v,i)=>v===y[i]); }
+function arrEq2(a,b){ if(!a||!b||a.length!==b.length) return false; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return false; return true; }
+function parseNum(s){ return parseFloat(String(s).replace(/[^0-9.\-]/g,"")); }
+
+function isCorrect(q, ans){
+  if(ans===undefined || ans===null) return false;
+  if(q.t==="mc") return ans===q.a;
+  if(q.t==="ms"){ const sel=Array.isArray(ans)?ans:(ans&&ans.sel); return arrEq(sel, q.a); }
+  if(q.t==="num"){ const v=parseNum(ans); return isFinite(v) && Math.abs(v-q.a)<=(q.tol!==undefined?q.tol:0.001); }
+  if(q.t==="match") return arrEq2(ans, q.a);
+  return false;
+}
+
+const examEl=document.getElementById("exam"), gnav=document.getElementById("gnav"),
+      gbody=document.getElementById("gbody"), gtitle=document.getElementById("gtitle");
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let activePart=null, cramPinned=false, curFilter="all";
+
+const CRAM_HTML=`<div class="cram">
+<h5>Noise model → loss → solver</h5>
+<table class="tbl"><thead><tr><th>Task</th><th>Output</th><th>Loss</th></tr></thead><tbody>
+<tr><td>Regression</td><td>identity score</td><td>squared error (Gaussian)</td></tr>
+<tr><td>2 classes</td><td>sigmoid</td><td>cross-entropy (Bernoulli)</td></tr>
+<tr><td>K classes</td><td>softmax</td><td>cross-entropy</td></tr>
+<tr><td>SVM</td><td>score</td><td>hinge + ridge</td></tr></tbody></table>
+<h5>Formulas</h5>
+<ul>
+<li>‖x‖=√Σx², cos θ=(a·b)/(‖a‖‖b‖). Bayes: post ∝ like·prior.</li>
+<li>Gini = 1−Σp². Precision TP/(TP+FP), Recall TP/(TP+FN), F1 = 2PR/(P+R).</li>
+<li>Bootstrap leaves out ≈ <b>37%</b>. RF: m=⌊√D⌋ features/split. Var floor ρσ².</li>
+<li>Ridge shrinks; <b>Lasso → exact 0s</b>. GD: w ← w − η∇L. CV picks settings; test used once.</li>
+</ul>
+<h5>Neural nets</h5>
+<ul>
+<li>No activation → one linear layer. Params/layer = connections + biases.</li>
+<li>ReLU off → 0 gradient. Deep sigmoid → vanishing gradient (slope ≤ 0.25).</li>
+<li>Epoch = N/B steps. Adam = per-weight step. Weight decay / dropout / early stopping = regularizers; He init var 2/n_in; batch norm uses running avgs at test.</li>
+</ul>
+<h5>CNN</h5>
+<ul>
+<li>Output width = <b>⌊(n+2p−k)/s⌋ + 1</b> (round down). p=(k−1)/2, s=1 keeps size.</li>
+<li>Params = C_out·(C_in·k·k + 1), <b>independent of image size</b>. Max pooling halves H,W, no weights.</li>
+</ul>
+<h5>Transformers</h5>
+<ul>
+<li>softmax(QKᵀ/<b>√d_k</b>)V; d_k = d_model/h; T² scores/head. Add position vectors.</li>
+<li>Block: LN → attention → +input; LN → MLP → +input. Residual; layer norm over one token.</li>
+<li>LM: next-token softmax over M; causal mask → −∞. Perplexity: uniform = M, perfect = 1.</li>
+</ul>
+<h5>Clustering & PCA</h5>
+<ul>
+<li>k-means: assign ↔ update. DBSCAN: core (≥minPts in eps) / border / noise; finds rings.</li>
+<li>PC1 = top-eigenvalue eigenvector of covariance; variance share = λ/Σλ. Standardize units first.</li>
+</ul>
+</div>`;
+
+/* ---- build exam (rebuildable, supports shuffle) ---- */
+let qnum=0;
+let shuffleSeed=0; try{ if(store){ shuffleSeed = (parseInt(store.getItem("mlf-shuffle"),10)||0)>>>0; } }catch(e){}
+
+function sectionOrder(secId){
+  const n=(QUESTIONS[secId]||[]).length;
+  if(!shuffleSeed) return Array.from({length:n},(_,i)=>i);
+  return seededPerm(n, (hashStr(secId) ^ shuffleSeed)>>>0);
+}
+
+function buildExam(){
+  examEl.innerHTML=""; qnum=0;
+  SECTIONS.forEach((sec,si)=>{
+    const hue=`var(--t${si%6})`;
+    const ph=document.createElement("div");
+    ph.className="part-head"; ph.id="part-"+sec.id; ph.style.setProperty("--hue",hue);
+    ph.innerHTML=`<div class="part-kicker">${sec.tag}</div><h2>${sec.title}</h2><p>${sec.blurb}</p>`;
+    examEl.appendChild(ph);
+
+    sectionOrder(sec.id).forEach(i=>{
+      const q=(QUESTIONS[sec.id]||[])[i];
+      qnum++;
+      const id=qid(sec.id,i);
+      const item=document.createElement("div");
+      item.className="qitem"; item.id="q-"+id; item.dataset.sec=sec.id; item.dataset.scored=SCORED[q.t]; item.style.setProperty("--hue",hue);
+      const on=flags[id]?" on":"";
+      const typeCls = q.t==="num" ? "qtype calc" : (q.t==="ms" ? "qtype multi" : "qtype");
+      item.innerHTML=`<div class="qbadge">${qnum}</div>
+        <div class="qbody">
+          <div class="qmeta"><span class="qpts" id="pts-${id}">${SCORED[q.t]?'1 point':'self-check'}</span><span class="${typeCls}">${TYPE_LABEL[q.t]}</span><button class="star${on}" data-id="${id}" type="button" title="Flag for review" aria-label="Flag for review">★</button></div>
+          <div class="qtext">${q.q}</div>
+          <div class="qbodywrap" id="body-${id}"></div>
+          <div class="explain" id="ex-${id}"></div>
+        </div>`;
+      examEl.appendChild(item);
+      buildBody(sec.id, i, q, id);
+    });
+  });
+}
+buildExam();
+
+function buildBody(secId, i, q, id){
+  const wrap=document.getElementById("body-"+id);
+  if(q.t==="mc"||q.t==="ms"){
+    const perm=seededPerm(q.o.length, (hashStr(id) ^ shuffleSeed)>>>0);
+    const cls=q.t==="mc"?"rad":"chk";
+    wrap.innerHTML=`<div class="opts">`+perm.map(oi=>`
+      <button class="opt ${cls}" data-id="${id}" data-o="${oi}" type="button">
+        <span class="mk">${q.t==="ms"?"✓":""}</span><span class="ot">${q.o[oi]}</span><span class="tag">Correct</span>
+      </button>`).join("")+`</div>`+(q.t==="ms"?`<button class="submit" data-id="${id}" type="button">Check answer</button>`:``);
+  } else if(q.t==="num"){
+    const post = q.unit ? q.unit : "";
+    wrap.innerHTML=`<div class="numrow"><input class="numin" id="in-${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="your answer" aria-label="Your answer">${post?`<span class="numunit">${post}</span>`:""}<button class="submit" data-id="${id}" type="button">Check answer</button></div>`;
+  } else if(q.t==="match"){
+    const legend=`<div class="terms-legend">Options: <b>${q.terms.join("</b> · <b>")}</b></div>`;
+    const optsHtml=`<option value="-1">— choose —</option>`+q.terms.map((t,ti)=>`<option value="${ti}">${t}</option>`).join("");
+    const rows=q.items.map((d,di)=>`<tr id="row-${id}-${di}"><td class="desc">${di+1}. ${d}</td><td class="pick"><select class="msel" id="sel-${id}-${di}" aria-label="Choice for item ${di+1}">${optsHtml}</select></td></tr>`).join("");
+    wrap.innerHTML=legend+`<table class="match"><tbody>${rows}</tbody></table><button class="submit" data-id="${id}" type="button">Check answer</button>`;
+  } else if(q.t==="sa"){
+    wrap.innerHTML=`<button class="submit" data-id="${id}" type="button" style="background:transparent;color:var(--hue)">Show worked solution</button><div class="sa-ans">${q.a}</div>`;
+  }
+  renderQ(secId, i, q, id);
+}
+
+function getQ(secId,i){ return QUESTIONS[secId][i]; }
+
+examEl.addEventListener("click",(ev)=>{
+  const star=ev.target.closest(".star");
+  if(star){ const id=star.dataset.id; if(flags[id]){delete flags[id];star.classList.remove("on");}else{flags[id]=1;star.classList.add("on");} saveFlags(); if(curFilter==="starred") applyFilter(); updateCount(); return; }
+  const opt=ev.target.closest(".opt");
+  if(opt){ handleOpt(opt); return; }
+  const sub=ev.target.closest(".submit");
+  if(sub){ handleSubmit(sub.dataset.id); return; }
+});
+examEl.addEventListener("keydown",(ev)=>{
+  if(ev.key==="Enter" && ev.target.classList.contains("numin")){ ev.preventDefault(); const id=ev.target.id.slice(3); handleSubmit(id); }
+});
+
+function parseId(id){ const k=id.lastIndexOf("-"); return [id.slice(0,k), +id.slice(k+1)]; }
+
+function handleOpt(opt){
+  const id=opt.dataset.id, oi=+opt.dataset.o;
+  const [secId,i]=parseId(id); const q=getQ(secId,i);
+  if(q.t==="mc"){
+    if(state[id]!==undefined) return;
+    state[id]=oi; save(); renderQ(secId,i,q,id); refreshOverall(); updateCount();
+  } else if(q.t==="ms"){
+    if(state[id]!==undefined && state[id].locked) return;
+    const cur=new Set((state[id]&&state[id].sel)||[]);
+    if(cur.has(oi)) cur.delete(oi); else cur.add(oi);
+    state[id]={sel:[...cur], locked:false}; save();
+    opt.classList.toggle("sel", cur.has(oi));
+  }
+}
+
+function handleSubmit(id){
+  const [secId,i]=parseId(id); const q=getQ(secId,i);
+  if(q.t==="ms"){
+    const sel=(state[id]&&state[id].sel)||[];
+    state[id]={sel, locked:true}; save(); renderQ(secId,i,q,id); refreshOverall(); updateCount();
+  } else if(q.t==="num"){
+    const v=document.getElementById("in-"+id).value.trim();
+    if(v==="") return;
+    state[id]=v; save(); renderQ(secId,i,q,id); refreshOverall(); updateCount();
+  } else if(q.t==="match"){
+    const sel=q.items.map((_,di)=>+document.getElementById(`sel-${id}-${di}`).value);
+    state[id]=sel; save(); renderQ(secId,i,q,id); refreshOverall(); updateCount();
+  } else if(q.t==="sa"){
+    const item=document.getElementById("q-"+id);
+    const open=item.classList.toggle("open");
+    const btn=item.querySelector(".submit");
+    btn.textContent=open?"Hide worked solution":"Show worked solution";
+    if(open) state[id]="seen"; else delete state[id]; save();
+    updateCount();
+  }
+}
+
+function srcLine(q){ return q.src?`<span class="src">Source: ${q.src}</span>`:""; }
+
+function renderQ(secId,i,q,id){
+  const ans=state[id];
+  const ex=document.getElementById("ex-"+id);
+  const pts=document.getElementById("pts-"+id);
+
+  if(q.t==="mc"){
+    const item=document.getElementById("q-"+id);
+    const chosen=ans;
+    item.querySelectorAll(".opt").forEach(b=>{
+      const oi=+b.dataset.o; b.classList.remove("correct","chosen-wrong","dim"); b.disabled=chosen!==undefined;
+      if(chosen!==undefined){ if(oi===q.a) b.classList.add("correct"); else if(oi===chosen) b.classList.add("chosen-wrong"); else b.classList.add("dim"); }
+    });
+    if(chosen!==undefined){ const ok=chosen===q.a; setFb(pts,ex,ok,q); } else resetFb(pts,ex,"1 point");
+  }
+  else if(q.t==="ms"){
+    const item=document.getElementById("q-"+id);
+    const sel=new Set((ans&&ans.sel)||[]); const locked=ans&&ans.locked;
+    item.querySelectorAll(".opt").forEach(b=>{
+      const oi=+b.dataset.o; b.classList.remove("correct","chosen-wrong","dim","miss","sel"); b.disabled=!!locked;
+      if(!locked){ if(sel.has(oi)) b.classList.add("sel"); }
+      else{
+        const isAns=q.a.includes(oi), isSel=sel.has(oi);
+        if(isAns && isSel) b.classList.add("correct");
+        else if(!isAns && isSel) b.classList.add("chosen-wrong");
+        else if(isAns && !isSel) b.classList.add("miss");
+        else b.classList.add("dim");
+      }
+    });
+    if(locked){ const ok=arrEq([...sel], q.a); setFb(pts,ex,ok,q); } else resetFb(pts,ex,"1 point · select all");
+  }
+  else if(q.t==="num"){
+    const inp=document.getElementById("in-"+id);
+    if(ans!==undefined){ inp.value=ans; inp.disabled=true; const ok=isCorrect(q,ans); inp.classList.toggle("okb",ok); inp.classList.toggle("nob",!ok);
+      const btn=document.querySelector(`.submit[data-id="${id}"]`); if(btn) btn.disabled=true;
+      const shown = q.a + (q.unit?(" "+q.unit):"");
+      setFb(pts,ex,ok,q, `Answer: <b>${shown}</b>. `);
+    } else resetFb(pts,ex,"1 point");
+  }
+  else if(q.t==="match"){
+    if(ans!==undefined){
+      let allok=true;
+      q.items.forEach((_,di)=>{ const sel=document.getElementById(`sel-${id}-${di}`); const row=document.getElementById(`row-${id}-${di}`);
+        if(sel){ sel.value=ans[di]; sel.disabled=true; }
+        const ok=ans[di]===q.a[di]; if(!ok) allok=false;
+        if(row){ row.classList.remove("rc","rw"); row.classList.add(ok?"rc":"rw"); }
+      });
+      const btn=document.querySelector(`.submit[data-id="${id}"]`); if(btn) btn.disabled=true;
+      setFb(pts,ex,allok,q);
+    } else resetFb(pts,ex,"1 point");
+  }
+  else if(q.t==="sa"){
+    pts.textContent="self-check"; pts.className="qpts";
+  }
+}
+
+function setFb(pts,ex,ok,q,prefix){
+  if(pts){ pts.textContent=(ok?"1":"0")+" / 1 point"; pts.className="qpts "+(ok?"ok":"no"); }
+  ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'✓ Correct':'✗ Not quite'}</span>${prefix||""}${q.e}${srcLine(q)}`;
+  ex.classList.add("show");
+}
+function resetFb(pts,ex,label){ if(pts){pts.textContent=label;pts.className="qpts";} ex.classList.remove("show"); ex.innerHTML=""; }
+
+/* ---- scoring ---- */
+function qDone(q,ans){ if(ans===undefined) return false; if(q.t==="ms") return !!ans.locked; return true; }
+function stats(){
+  let total=0, answered=0, correct=0;
+  SECTIONS.forEach(sec=>(QUESTIONS[sec.id]||[]).forEach((q,i)=>{
+    if(!SCORED[q.t]) return;
+    total++;
+    const ans=state[qid(sec.id,i)];
+    if(qDone(q,ans)){ answered++; if(isCorrect(q,ans)) correct++; }
+  }));
+  return {total, answered, correct};
+}
+function refreshOverall(){
+  const s=stats();
+  document.getElementById("overallBar").style.width=(s.total?Math.round(100*s.answered/s.total):0)+"%";
+  document.getElementById("overallPct").textContent=(s.answered?Math.round(100*s.correct/s.answered):0)+"%";
+  document.getElementById("overallCount").textContent=`${s.correct} / ${s.answered}`;
+  document.getElementById("overallPts").textContent=`${s.answered} / ${s.total}`;
+}
+
+/* ---- filtering ---- */
+function applyFilter(mode){
+  if(mode) curFilter=mode;
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.toggle("active",b.dataset.f===curFilter));
+  let visible=0;
+  SECTIONS.forEach(sec=>{
+    let any=false;
+    (QUESTIONS[sec.id]||[]).forEach((q,i)=>{
+      const id=qid(sec.id,i); const el=document.getElementById("q-"+id); const ans=state[id];
+      let show;
+      if(curFilter==="all") show=true;
+      else if(curFilter==="unanswered") show=!qDone(q,ans);
+      else if(curFilter==="incorrect") show=SCORED[q.t] && qDone(q,ans) && !isCorrect(q,ans);
+      else show=!!flags[id];
+      el.classList.toggle("hide",!show);
+      if(show){visible++;any=true;}
+    });
+    document.getElementById("part-"+sec.id).classList.toggle("hide",!any);
+  });
+  const es=document.getElementById("emptyState");
+  if(visible===0 && curFilter!=="all"){ es.hidden=false;
+    es.textContent = curFilter==="incorrect" ? "No incorrect answers here — switch to All to keep practicing."
+      : curFilter==="unanswered" ? "Everything is answered. Switch to All, or ★ Review your flagged ones."
+      : "Nothing flagged yet — tap the ★ on a question to add it to your review list.";
+  } else es.hidden=true;
+  updateCount(visible);
+}
+function updateCount(vis){
+  if(vis===undefined) vis=document.querySelectorAll(".qitem:not(.hide)").length;
+  const s=stats();
+  document.getElementById("fcount").textContent=`${vis} shown · ${s.answered}/${s.total} graded · ${s.correct} right`;
+}
+document.querySelectorAll(".fbtn").forEach(b=>b.addEventListener("click",()=>{ applyFilter(b.dataset.f); window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); }));
+document.getElementById("jumpNext").addEventListener("click",()=>{
+  const items=[...document.querySelectorAll(".qitem:not(.hide)")];
+  const t=items.find(el=>{ const [secId,i]=parseId(el.id.slice(2)); return !qDone(getQ(secId,i), state[el.id.slice(2)]); });
+  if(t) t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:"center"});
+  else document.getElementById("fcount").textContent="All shown questions answered ✓";
+});
+
+/* ---- shuffle / original order ---- */
+const shuffleBtn=document.getElementById("shuffleBtn"), orderBtn=document.getElementById("orderBtn");
+function updateShuffleBtn(){
+  const on=!!shuffleSeed;
+  shuffleBtn.classList.toggle("on",on);
+  shuffleBtn.textContent = on ? "🔀 Reshuffle" : "🔀 Shuffle";
+  orderBtn.hidden = !on;
+}
+function rebuildExam(){ buildExam(); refreshOverall(); applyFilter(curFilter); updateShuffleBtn(); window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); }
+shuffleBtn.addEventListener("click",()=>{
+  shuffleSeed = ((Date.now() ^ Math.floor(Math.random()*0x7fffffff))>>>0) || 1;
+  try{ store && store.setItem("mlf-shuffle", String(shuffleSeed)); }catch(e){}
+  rebuildExam();
+});
+orderBtn.addEventListener("click",()=>{
+  shuffleSeed=0;
+  try{ store && store.setItem("mlf-shuffle","0"); }catch(e){}
+  rebuildExam();
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state={}; save();
+  SECTIONS.forEach(sec=>(QUESTIONS[sec.id]||[]).forEach((q,i)=>{ const id=qid(sec.id,i);
+    const item=document.getElementById("q-"+id); if(item) item.classList.remove("open");
+    const inp=document.getElementById("in-"+id); if(inp){inp.disabled=false;inp.value="";inp.classList.remove("okb","nob");}
+    const btn=item?item.querySelector(".submit"):null; if(btn){btn.disabled=false; if(q.t==="sa") btn.textContent="Show worked solution";}
+    if(q.t==="match") q.items.forEach((_,di)=>{ const s2=document.getElementById(`sel-${id}-${di}`); if(s2){s2.disabled=false;s2.value="-1";} const r=document.getElementById(`row-${id}-${di}`); if(r)r.classList.remove("rc","rw"); });
+    renderQ(sec.id,i,q,id);
+  }));
+  refreshOverall(); applyFilter("all"); window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
+});
+
+/* ---- study guide ---- */
+const cramChip=document.createElement("button");
+cramChip.className="gchip cramchip"; cramChip.id="gchip-cram"; cramChip.type="button";
+cramChip.innerHTML=`<span class="gdot"></span>⚡ Cram Sheet`;
+cramChip.addEventListener("click",()=>showCram());
+gnav.appendChild(cramChip);
+SECTIONS.forEach((sec,si)=>{
+  const chip=document.createElement("button");
+  chip.className="gchip"; chip.id="gchip-"+sec.id; chip.type="button"; chip.style.setProperty("--gh",`var(--t${si%6})`);
+  chip.innerHTML=`<span class="gdot"></span>${sec.short}`;
+  chip.addEventListener("click",()=>setActivePart(sec.id,true));
+  gnav.appendChild(chip);
+});
+function renderGuideBody(secId){
+  const si=SECTIONS.findIndex(s=>s.id===secId);
+  gbody.style.setProperty("--gh",`var(--t${si%6})`);
+  gbody.innerHTML=SECTIONS[si].notes.map((n,i)=>`<div class="note"><h4><span class="n">${String(i+1).padStart(2,"0")}</span>${n.h}</h4>${n.html}</div>`).join("");
+  gbody.scrollTop=0;
+}
+function showCram(){
+  cramPinned=true; activePart=null;
+  gtitle.textContent="Cram Sheet — ML Final";
+  gbody.style.setProperty("--gh","var(--accent)");
+  document.querySelectorAll(".gchip").forEach(c=>c.classList.remove("active"));
+  cramChip.classList.add("active");
+  gbody.innerHTML=CRAM_HTML; gbody.scrollTop=0;
+  try{ store && store.setItem("mlf-part","cram"); }catch(e){}
+}
+function setActivePart(secId, fromClick){
+  if(fromClick) cramPinned=false;
+  if(activePart===secId && !fromClick) return;
+  const changed=activePart!==secId; activePart=secId;
+  const si=SECTIONS.findIndex(s=>s.id===secId);
+  gtitle.textContent=SECTIONS[si].title;
+  document.querySelectorAll(".gchip").forEach(c=>c.classList.remove("active"));
+  const chip=document.getElementById("gchip-"+secId);
+  if(chip){ chip.classList.add("active"); chip.scrollIntoView({block:"nearest",inline:"center"}); }
+  if(changed) renderGuideBody(secId);
+  try{ store && store.setItem("mlf-part",secId); }catch(e){}
+  if(fromClick){ document.getElementById("part-"+secId).scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:"start"}); if(matchMedia('(max-width:1024px)').matches) setGuideOpen(false); }
+}
+let ticking=false;
+function onScroll(){
+  if(ticking) return; ticking=true;
+  requestAnimationFrame(()=>{ ticking=false;
+    if(cramPinned) return;
+    let cur=SECTIONS[0].id;
+    for(const s of SECTIONS){ const el=document.getElementById("part-"+s.id); if(el.classList.contains("hide")) continue; if(el.getBoundingClientRect().top<=150) cur=s.id; else break; }
+    if(cur!==activePart) setActivePart(cur,false);
+  });
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+
+/* ---- panel show/hide + mobile drawer + theme ---- */
+const guideToggle=document.getElementById("guideToggle"), guideClose=document.getElementById("guideClose"), scrim=document.getElementById("scrim");
+const isDesktop=()=>matchMedia('(min-width:1025px)').matches;
+function setGuideOpen(open){ document.body.classList.toggle("guide-open",open); }
+function setGuideCollapsed(c){ document.body.classList.toggle("guide-collapsed",c); try{ store && store.setItem("mlf-guide", c?"hidden":"shown"); }catch(e){} }
+guideToggle.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(false); else setGuideOpen(true); });
+guideClose.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(true); else setGuideOpen(false); });
+scrim.addEventListener("click",()=>setGuideOpen(false));
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") setGuideOpen(false); });
+try{ if(store && store.getItem("mlf-guide")==="hidden") document.body.classList.add("guide-collapsed"); }catch(e){}
+
+const root=document.documentElement, tb=document.getElementById("themeBtn"), ti=document.getElementById("themeIcon"), tl=document.getElementById("themeLabel");
+function applyTheme(t){ if(t==="system"){root.removeAttribute("data-theme");ti.textContent="◐";tl.textContent="Auto";}else{root.setAttribute("data-theme",t);ti.textContent=t==="dark"?"☾":"☀";tl.textContent=t==="dark"?"Dark":"Light";} try{store&&store.setItem("mlf-theme",t);}catch(e){} }
+let curTheme="system"; try{ if(store) curTheme=store.getItem("mlf-theme")||"system"; }catch(e){}
+applyTheme(curTheme);
+tb.addEventListener("click",()=>{ curTheme=curTheme==="system"?"light":curTheme==="light"?"dark":"system"; applyTheme(curTheme); });
+
+/* ---- init ---- */
+refreshOverall(); applyFilter("all"); updateShuffleBtn();
+let initPart=null; try{ initPart=store&&store.getItem("mlf-part"); }catch(e){}
+if(initPart==="cram"||!initPart) showCram();
+else if(SECTIONS.some(s=>s.id===initPart)) setActivePart(initPart,false);
+else showCram();
+</script>
+</body>
+</html>
