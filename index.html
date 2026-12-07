@@ -154,6 +154,10 @@ tr.rw td{background:var(--bad-bg)}
 .explain .verdict.ok{color:var(--ok)}
 .explain .verdict.no{color:var(--bad)}
 .explain .src{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.sa-ans{display:none;margin-top:12px;border-left:3px solid var(--hue);background:var(--surface-2);border-radius:0 8px 8px 0;padding:4px 15px 10px;font-size:14.5px;color:var(--ink-soft)}
+.qitem.open .sa-ans{display:block;animation:fade .25s ease}
+.sa-ans p{margin:9px 0}.sa-ans b{color:var(--ink)}
+.sa-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-bottom:6px}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .qitem.hide,.part-head.hide{display:none}
 .empty-state{border:1px dashed var(--line-strong);border-radius:12px;padding:30px 18px;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface-2)}
@@ -416,6 +420,18 @@ const SECTIONS = [
       <li>Each position predicts the next token with a <b>softmax over the vocabulary</b> (M scores); the labels are the text shifted by one. The <b>causal mask</b> sets the scores of later tokens to −∞ before the softmax, so a position can't read what it must predict.</li>
       <li><b>Perplexity = e<sup>(mean loss)</sup></b>: a uniform guess over M tokens has perplexity <b>M</b>, a perfect model <b>1</b>.</li></ul>`}
   ]
+},
+{
+  id:"sample", short:"Sample Exam", tag:"L23 · Part E", title:"Sample Exam Questions (Review Deck)",
+  blurb:"The 19 official sample questions from the Lecture 23 review, in order, with the deck's own solutions — one of every question type (multiple choice, multiple correct, matching, numerical and short answer).",
+  notes:[
+    {h:"About these 19 questions", html:`<ul>
+      <li>These are the <b>official sample questions</b> from the Lecture 23 review (Part E), with the deck's own solutions. They show the <b>question types</b> you'll face, but the deck warns they <b>do not cover every topic</b> — so work the other eight sections too.</li></ul>`},
+    {h:"How to prepare (from the deck)", html:`<ul>
+      <li>Rework the numericals and the worked checks in the lecture slides.</li>
+      <li>Rework the homework, quizzes and midterms (solutions on Webcourses, Modules → Solutions).</li>
+      <li>Closed book: bring a pen, one blank sheet of rough paper, and a calculator for the numericals.</li></ul>`}
+  ]
 }
 ];
 
@@ -657,6 +673,59 @@ tfm:[
    items:["A learned table that gives each token id its vector","Merging the most frequent neighboring pair repeatedly to build a vocabulary","Each token's output is a weighted average of all tokens' values, itself included","Several attention computations side by side, each with its own Q, K and V matrices"],
    terms:["Embedding","Byte-pair encoding","Self-attention","Multi-head attention","Max pooling"],
    a:[0,1,2,3], e:"1 embedding, 2 byte-pair encoding, 3 self-attention, 4 multi-head attention. Max pooling (a CNN operation) matches nothing. (L20 s18/s35, L21 s12/s16/s20; Quiz 5 Q11.)", src:"Quiz 5 Q11"}
+],
+sample:[
+  {t:"mc", q:"<b>S1.</b> A model predicts a label that is 0 or 1, and each label is modeled as a Bernoulli draw with probability p. Maximum likelihood then leads to which loss?",
+   o:["Cross-entropy of the observed label under p","Hinge loss of the label and the score","Squared error between the label and p","Absolute error between the label and p"],
+   a:0, e:"A Bernoulli label has likelihood p when it is 1 and 1−p when it is 0; the negative log of that likelihood is the cross-entropy. (L05 s26; Sample S1.)", src:"Sample S1"},
+  {t:"ms", q:"<b>S2.</b> A tree grown with no depth limit gets every training point right but does poorly on validation data. Which changes are likely to help? Select all that apply.",
+   o:["Cap the maximum depth, chosen by CV on the training data","Use a majority vote of many trees grown on bootstrap samples","Refit the same tree, with no depth limit, on the same data","Add columns of random noise as new input features","Pick the depth with the lowest error on the training set"],
+   a:[0,1], e:"Every training point right but poor validation = overfitting, so variance must come down: a CV-chosen depth cap and a vote of bootstrap trees both lower it. Refitting changes nothing; noise columns or a training-error-picked depth fit harder. (L08 s36, L09 s18; Sample S2.)", src:"Sample S2"},
+  {t:"mc", q:"<b>S3.</b> A bootstrap sample of N training examples is drawn with replacement, with N large. About what share of the examples is left out of the sample?",
+   o:["About 0.37 of the examples are left out","About 0.63 of the examples are left out","About 0.50 of the examples are left out","About 0.10 of the examples are left out"],
+   a:0, e:"An example is missed in all N draws with probability (1−1/N)^N → 1/e ≈ 0.37, so about 63% appear. (L09 s15; Sample S3.)", src:"Sample S3"},
+  {t:"mc", q:"<b>S4.</b> PCA is run on the raw values of two features of houses. Prices vary by tens of thousands of dollars, and room counts vary by a few rooms. What is PC1 most likely to be?",
+   o:["Nearly the price axis, because price has the largest variance","The diagonal, because PCA weights both of the features equally","Nearly the rooms axis, because rooms change in whole steps","A random direction, because PCA ignores the units entirely"],
+   a:0, e:"PC1 follows the largest variance, and price's huge spread dominates, so PC1 lies nearly on the price axis. Standardize both features first. (L13 s59; Sample S4.)", src:"Sample S4"},
+  {t:"match", q:"<b>S5.</b> Match each description to a method. Two methods match nothing.",
+   items:["Averages trees grown on bootstrap samples, with a random feature subset at every split","Assigns points to the nearest centroid, then moves each centroid to the mean of its points","Grows clusters from points with at least minPts neighbors within distance eps","Finds the unit direction of largest variance of the projected data","Predicts the majority label of the k closest training points"],
+   terms:["DBSCAN","k-means","kNN","Lasso","PCA","Perceptron","Random forest"],
+   a:[6,1,0,4,2], e:"1 random forest, 2 k-means, 3 DBSCAN, 4 PCA, 5 kNN. Lasso and the perceptron match nothing. (L09 s26, L12 s6/s25, L13 s33, L08 s10; Sample S5.)", src:"Sample S5"},
+  {t:"num", q:"<b>S6.</b> A spam filter flags 50 emails in a test set, and 40 of them are spam. The test set holds 80 spam emails in all. Find the F1 score, to two decimals.",
+   a:0.62, tol:0.01, e:"Precision = 40/50 = 0.8; recall = 40/80 = 0.5; F1 = 2·0.8·0.5/(0.8+0.5) = 0.8/1.3 = <b>0.62</b>. (L11 s14, s16; Sample S6.)", src:"Sample S6"},
+  {t:"num", q:"<b>S7.</b> In a factory, 4% of the parts are defective. A test flags 90% of the defective parts and 5% of the good parts. One part is flagged. Find the probability it is defective, to two decimals.",
+   a:0.43, tol:0.01, e:"P(def|flag) = (0.04·0.9)/(0.04·0.9 + 0.96·0.05) = 0.036/0.084 = <b>0.43</b>. Good parts far outnumber defective, so many flags are false alarms. (L02 s10–11; Sample S7.)", src:"Sample S7"},
+  {t:"num", q:"<b>S8.</b> Gradient descent minimizes the loss L(w) = w² + 2w, a function of one weight w. It starts at w = 2 with learning rate 0.1. Find the value of w after one step.",
+   a:1.4, tol:0.01, e:"∇L = 2w + 2 = 6 at w = 2; the derivative is positive, so the step lowers w by η·6 = 0.6: w = 2 − 0.6 = <b>1.4</b>. (L04 s36; Sample S8.)", src:"Sample S8"},
+  {t:"sa", q:"<b>S9.</b> A classmate tries k = 1 to 25 for kNN, picks the k with the lowest test-set error, and reports that error as the expected error on new data. In two or three sentences: is the reported error a reliable estimate for new data, and how should k be chosen?",
+   a:`<p class="sa-note">Model answer (reveal to self-check your short answer)</p><p><b>No.</b> The test set was used to <i>choose</i> k, so it acted as a validation set, and its error may <b>understate</b> the error on new data. Choose k by <b>cross-validation on the training data</b>, then score the final model <b>once</b> on an unused test set. (L10 s43; Sample S9.)</p>`,
+   src:"Sample S9"},
+  {t:"sa", q:"<b>S10.</b> A polynomial model is fitted to a small training set by least squares, and then again with a ridge penalty at a moderate λ. In two or three sentences, explain how the ridge penalty can change the test error, using bias and variance.",
+   a:`<p class="sa-note">Model answer (reveal to self-check your short answer)</p><p>The penalty shrinks the weights, which adds a little <b>bias</b>. On a small training set the <b>variance</b> is large, and ridge can lower that variance by <b>more than</b> it adds in bias, so the expected test error <b>falls</b>. (L10 s21, L04 s25; Sample S10.)</p>`,
+   src:"Sample S10"},
+  {t:"mc", q:"<b>S11.</b> A network has two hidden layers, but every activation is removed, so each layer only computes a weighted sum plus a bias. What can it draw between two classes?",
+   o:["Only a straight boundary, the same as one layer","Any curved boundary, given enough hidden units in each layer","Only circular boundaries drawn around each of the classes","Any curved boundary at all, given a large enough number of layers"],
+   a:0, e:"A weighted sum of weighted sums is one weighted sum plus a bias, so the network acts as a single linear layer and draws a straight boundary. (L15 s21; Sample S11.)", src:"Sample S11"},
+  {t:"num", q:"<b>S12.</b> A network has 2 inputs, 2 hidden ReLU units and 1 output with no activation. W₁ has rows (1, −1) and (−2, 1), hidden biases b₁ = (0, 1); output w₂ = (3, 2), output bias b₂ = −1; input x = (2, 1). Find the output.",
+   a:2, tol:0.01, e:"z₁ = 1·2 + (−1)·1 + 0 = 1 → ReLU 1; z₂ = (−2)·2 + 1·1 + 1 = −2 → ReLU 0 (off, adds nothing). Output = 3·1 + 2·0 − 1 = <b>2</b>. (L15 s12–13; Sample S12.)", src:"Sample S12"},
+  {t:"num", q:"<b>S13.</b> A network ends in a softmax over 3 classes, trained with cross-entropy. For one example the predicted probabilities are (0.2, 0.7, 0.1) and the true class is 2. The last hidden layer outputs h = (2, 0.5). Find the gradient of the loss for the weight from hidden unit 1 to output unit 2.",
+   a:-0.6, tol:0.01, e:"δ₂ = p₂ − y₂ = 0.7 − 1 = −0.3; gradient = δ₂·h₁ = −0.3·2 = <b>−0.6</b> (negative, so descent raises this weight). (L16 s25, s57; Sample S13.)", src:"Sample S13"},
+  {t:"ms", q:"<b>S14.</b> A network reaches training accuracy 1.00 and validation accuracy 0.82. Which changes are aimed at this gap? Select all that apply.",
+   o:["Add weight decay to the loss","Add dropout to the hidden layers","Keep the weights from the epoch with the lowest validation loss","Train for many more epochs at the same fixed learning rate","Pick the number of epochs with the lowest training loss"],
+   a:[0,1,2], e:"Training 1.00 vs validation 0.82 is overfitting; weight decay, dropout and early stopping all regularize. More epochs, or epochs picked on training loss, fit the training data harder. (L18 s6, s13, s17; Sample S14.)", src:"Sample S14"},
+  {t:"num", q:"<b>S15.</b> A convolution layer reads a 50 by 50 image with a 5 by 5 kernel, padding 1 and stride 2. Find the width of the output map.",
+   a:24, tol:0, e:"m = ⌊(50 + 2 − 5)/2⌋ + 1 = ⌊47/2⌋ + 1 = 23 + 1 = <b>24</b> (round down — a partial window is dropped). (L19 s18; Sample S15.)", src:"Sample S15"},
+  {t:"num", q:"<b>S16.</b> A convolution layer reads a color image with 3 channels. It has 24 filters of size 3 by 3, each with a bias. Find the number of parameters.",
+   a:672, tol:0, e:"Each filter: 3·3·3 = 27 weights + 1 bias = 28; total = 24·28 = <b>672</b> (independent of image size). (L19 s26; Sample S16.)", src:"Sample S16"},
+  {t:"num", q:"<b>S17.</b> One token's scaled attention scores against three keys are (0, 2, 3). Use 7.389 for e² and 20.086 for e³. Find its largest attention weight, to two decimals.",
+   a:0.71, tol:0.01, e:"Softmax denominator = e⁰ + e² + e³ = 1 + 7.389 + 20.086 = 28.475; largest weight = 20.086/28.475 = <b>0.71</b>. (L20 s12; Sample S17.)", src:"Sample S17"},
+  {t:"match", q:"<b>S18.</b> Match each description to a term. One term matches nothing.",
+   items:["Keeps the largest value in each block of a feature map","Hides the scores of later tokens from each position","Draws starting weights with variance 2 divided by the number of inputs","Keeps the weights from the epoch with the lowest validation loss","Adds half of λ times the sum of squared weights to the loss"],
+   terms:["Causal mask","Early stopping","He initialization","Max pooling","Stride","Weight decay"],
+   a:[3,0,2,1,5], e:"1 max pooling, 2 causal mask, 3 He initialization, 4 early stopping, 5 weight decay. Stride matches nothing. (L19 s33, L21 s22, L18 s29/s13/s6; Sample S18.)", src:"Sample S18"},
+  {t:"sa", q:"<b>S19.</b> A network has ten hidden layers of sigmoid units and is trained by backpropagation. In two or three sentences, explain what happens to the size of the gradient that reaches the first layers, and which activation, if any, would change it.",
+   a:`<p class="sa-note">Model answer (reveal to self-check your short answer)</p><p>Each sigmoid layer multiplies the error by a slope of <b>at most 0.25</b> on the way back, and ten such factors can shrink the gradient below one millionth, so with moderate weights the first layers <b>barely learn</b> (the vanishing gradient). <b>ReLU</b> helps, since its slope is 1 wherever a unit is on. (L16 s55; Sample S19.)</p>`,
+   src:"Sample S19"}
 ]
 };
 
