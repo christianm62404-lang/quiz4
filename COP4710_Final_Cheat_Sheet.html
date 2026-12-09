@@ -11,6 +11,9 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;colo
 .pagehdr .pr{font-family:ui-monospace,Menlo,Consolas,monospace;color:#5c6b7c;font-size:7.4px}
 .blk{break-inside:avoid;margin:0 0 5px}
 h3{margin:0 0 2px;font-size:8.7px;color:#1f5480;font-weight:700;border-left:3px solid #2f6f9f;padding-left:5px;background:#eef3f8;line-height:1.5}
+h3.hp{color:#8a4b12;border-left-color:#c77d2e;background:#fbf2e6}
+p.q{margin:2px 0 1px;font-weight:600;color:#6a3a0e}
+p.q::before{content:"";}
 p{margin:1px 0 2px}
 ul{margin:1px 0 2px;padding-left:12px}
 li{margin:.5px 0}
@@ -76,6 +79,16 @@ ALTER TABLE Employees ADD CONSTRAINT ck_email CHECK (
   OR email SIMILAR TO '_%@(contoso.com|contoso.net)');
 -- _ one char, % any more, then @ , then the two domains</pre></div>
 <div class="blk"><h3>Table gotchas</h3><ul><li>Drop an existing FK before replacing it. Existing rows must satisfy any new constraint.</li><li>Table constraints (UNIQUE(a,b), CHECK, FOREIGN KEY, PRIMARY KEY(a,b)) go after all columns.</li><li><code>DROP TABLE IF EXISTS t;</code> removes the object; DELETE removes rows.</li></ul></div>
+<div class="blk"><h3 class="hp">Practice — tables &amp; constraints</h3><p class="q">Q. Create <code>Course</code>: 32-bit auto PK, title (≤80, NOT NULL), credits 1–6, dept_id FK → Departments.</p><pre class="code">CREATE TABLE Course (
+  course_id SERIAL PRIMARY KEY,
+  title     VARCHAR(80) NOT NULL,
+  credits   SMALLINT NOT NULL CHECK (credits BETWEEN 1 AND 6),
+  dept_id   SMALLINT NOT NULL REFERENCES Departments(dept_id)
+);</pre><p class="q">Q. Make <code>dept_name</code> unique, default budget to 0, and never allow a negative budget.</p><pre class="code">ALTER TABLE Departments ADD UNIQUE (dept_name);
+ALTER TABLE Departments ALTER COLUMN budget SET DEFAULT 0;
+ALTER TABLE Departments ADD CONSTRAINT ck_b CHECK (budget &gt;= 0);</pre><p class="q">Q. A row in <code>Orders</code> references <code>Customers</code>; when a customer is deleted, keep the order but null its customer.</p><pre class="code">ALTER TABLE Orders ADD CONSTRAINT fk_cust
+  FOREIGN KEY (cust_id) REFERENCES Customers(cust_id)
+  ON DELETE SET NULL;      -- fk column must be nullable</pre></div>
 </section>
 
 <section class="page">
@@ -135,6 +148,16 @@ DELETE FROM Employees e USING Departments d
 REVOKE ALL ON Employees FROM PUBLIC;   -- hide salary col
 GRANT SELECT ON Emp_Info TO PUBLIC;    -- expose safe view
 GRANT SELECT (emp_id,fname) ON Employees TO some_role;</pre></div>
+<div class="blk"><h3 class="hp">Practice — retrieval</h3><p class="q">Q. Employees not in ‘Sales’ with salary 4000–6000, newest first.</p><pre class="code">SELECT e.*
+FROM Employees e JOIN Departments d ON e.dept_id=d.dept_id
+WHERE d.dept_name &lt;&gt; 'Sales'
+  AND e.salary BETWEEN 4000 AND 6000
+ORDER BY e.start_date DESC;</pre><p class="q">Q. Emails that belong to an employee but NOT to a contractor.</p><pre class="code">SELECT email FROM Employees
+EXCEPT
+SELECT email FROM Contractors;</pre><p class="q">Q. Delete employees in ‘Research and Development’ earning &lt; 5000.</p><pre class="code">DELETE FROM Employees
+WHERE salary &lt; 5000.00
+  AND dept_id = (SELECT dept_id FROM Departments
+                 WHERE dept_name = 'Research and Development');</pre></div>
 </section>
 
 <section class="page">
@@ -215,6 +238,15 @@ BEGIN
   RETURN _r;
 END; $$ LANGUAGE plpgsql;
 SELECT * FROM f_stats(1);   SELECT (f_stats(1)).total;</pre></div>
+<div class="blk"><h3 class="hp">Practice — aggregates &amp; functions</h3><p class="q">Q. Per department: name, #employees, avg salary; only depts with avg &gt; 5000 (Exam2 #10).</p><pre class="code">SELECT d.dept_name, COUNT(e.emp_id) AS employees_no,
+       MAX(e.salary) AS max_salary
+FROM Departments d JOIN Employees e ON e.dept_id=d.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING AVG(e.salary) &gt; 5000.00;</pre><p class="q">Q. Function <code>f_emp_count(_id)</code> → number of employees in a dept; then use it.</p><pre class="code">CREATE FUNCTION f_emp_count(_id INTEGER) RETURNS INTEGER AS $$
+DECLARE _n INTEGER;
+BEGIN SELECT COUNT(*) INTO _n FROM Employees WHERE dept_id=_id;
+  RETURN _n; END; $$ LANGUAGE plpgsql;
+SELECT dept_id, f_emp_count(dept_id) FROM Departments;</pre></div>
 </section>
 
 <section class="page">
@@ -287,5 +319,21 @@ CREATE TRIGGER t BEFORE UPDATE ON Positions FOR EACH ROW
 <div class="blk"><h3>Drop objects</h3><pre class="code">DROP FUNCTION  IF EXISTS f_summary(INTEGER);
 DROP PROCEDURE IF EXISTS sp_MoveEmployee(INTEGER,INTEGER);
 DROP TRIGGER   IF EXISTS tr_sync ON Departments;</pre></div>
+<div class="blk"><h3 class="hp">Practice — triggers &amp; transactions</h3><p class="q">Q. BEFORE INSERT/UPDATE on Employees: force <code>email</code> to lower-case &amp; trimmed.</p><pre class="code">CREATE OR REPLACE FUNCTION f_lower_email() RETURNS TRIGGER AS $$
+BEGIN NEW.email := LOWER(TRIM(NEW.email)); RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+CREATE TRIGGER tr_lower BEFORE INSERT OR UPDATE ON Employees
+  FOR EACH ROW EXECUTE FUNCTION f_lower_email();</pre><p class="q">Q. Give everyone in dept 2 a 10% raise, but only if dept 2 exists — else change nothing.</p><pre class="code">DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM Departments WHERE dept_id=2)
+     THEN RAISE EXCEPTION 'No dept 2'; END IF;
+  UPDATE Employees SET salary=salary*1.10 WHERE dept_id=2;
+EXCEPTION WHEN OTHERS THEN
+  RAISE INFO 'Cancelled: %', SQLERRM;
+END; $$ LANGUAGE plpgsql;</pre><p class="q">Q. BEFORE trigger: reject a salary outside the position’s min/max range (cross-table ⇒ trigger).</p><pre class="code">SELECT min_salary,max_salary INTO _mn,_mx
+  FROM Positions WHERE pos_id = NEW.position_id;
+IF NEW.salary IS NULL OR NEW.salary NOT BETWEEN _mn AND _mx THEN
+   RAISE EXCEPTION 'Salary out of range';
+END IF;
+RETURN NEW;</pre></div>
 </section>
 </body></html>
