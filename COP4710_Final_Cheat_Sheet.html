@@ -1,0 +1,291 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<style>
+@page { size: Letter portrait; margin: 9mm 8mm; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#13202b;font-size:8.3px;line-height:1.32;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{column-count:2;column-gap:9px;break-after:page;}
+.page:last-child{break-after:auto}
+.pagehdr{column-span:all;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #2f6f9f;padding-bottom:2px;margin-bottom:5px}
+.pagehdr .pl{font-weight:700;color:#1f5480;font-size:8.6px;letter-spacing:.01em}
+.pagehdr .pr{font-family:ui-monospace,Menlo,Consolas,monospace;color:#5c6b7c;font-size:7.4px}
+.blk{break-inside:avoid;margin:0 0 5px}
+h3{margin:0 0 2px;font-size:8.7px;color:#1f5480;font-weight:700;border-left:3px solid #2f6f9f;padding-left:5px;background:#eef3f8;line-height:1.5}
+p{margin:1px 0 2px}
+ul{margin:1px 0 2px;padding-left:12px}
+li{margin:.5px 0}
+li::marker{color:#2f6f9f}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:7.4px;background:#eef1f4;border-radius:2px;padding:0 2px;color:#0b2a40}
+b{color:#0b2a40}
+i{color:#33414f}
+pre.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:7.25px;line-height:1.33;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;background:#0f1b26;color:#dce7f0;border:1px solid #30465a;border-radius:4px;padding:4px 6px;margin:2px 0 3px}
+table.t{border-collapse:collapse;width:100%;margin:2px 0 3px;font-size:7.5px}
+table.t th,table.t td{border:1px solid #cdd7e1;padding:1.5px 4px;text-align:left;vertical-align:top}
+table.t th{background:#eef3f8;color:#1f5480;font-weight:700}
+table.t td code{font-size:7.2px}
+</style></head><body>
+
+<section class="page">
+  <div class="pagehdr"><span class="pl">COP 4710 — Final Exam Syntax (PostgreSQL / PL/pgSQL)</span><span class="pr">1 / 4 &nbsp;·&nbsp; SQL & Data Design · Problem 1 (Tables / 3NF)</span></div>
+  <div class="blk"><h3>Normal forms (1NF / 2NF / 3NF)</h3><ul><li><b>1NF</b> — atomic values, no repeating groups / arrays-as-columns.</li><li><b>2NF</b> — 1NF &amp; no non-key column depends on <i>part</i> of a composite key. Single-column key ⇒ already 2NF.</li><li><b>3NF</b> — 2NF &amp; no <i>transitive</i> dependency (non-key → non-key).</li><li>A <code>dept_name</code> inside Employees = 3NF violation (belongs to Departments). A full-name <code>supervisor</code> string ⇒ use <code>manager_id</code> FK.</li></ul></div>
+<div class="blk"><h3>Keys &amp; constraints</h3><ul><li><b>PK</b> = UNIQUE + NOT NULL. Composite: <code>PRIMARY KEY(a,b)</code> / <code>UNIQUE(a,b)</code> tests the combination.</li><li><b>FK</b> references a PK/UNIQUE; FK &amp; referenced <b>types must match</b>.</li><li><code>CHECK</code> passes on TRUE or UNKNOWN; use NOT NULL separately; a CHECK <b>cannot query another table</b> (⇒ trigger).</li><li>16-bit auto PK = <code>SMALLSERIAL</code> (FK col <code>SMALLINT</code>); 32-bit = <code>SERIAL</code> (FK col <code>INTEGER</code>).</li></ul></div>
+<div class="blk"><h3>Data types</h3><table class="t"><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SMALLINT/INTEGER/BIGINT</code></td><td>16 / 32 / 64-bit integer</td></tr><tr><td><code>SMALLSERIAL/SERIAL/BIGSERIAL</code></td><td>auto-numbered</td></tr><tr><td><code>DECIMAL(p,s)</code> / <code>NUMERIC(p,s)</code></td><td>p total digits, s after dot</td></tr><tr><td><code>VARCHAR(n)</code>, <code>TEXT</code>, <code>BOOLEAN</code></td><td>string / text / true-false</td></tr><tr><td><code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td><td>date / time / both</td></tr></tbody></table></div>
+<div class="blk"><h3>CREATE TABLE — canonical schema</h3><pre class="code">CREATE TABLE Departments (
+  dept_id   INTEGER NOT NULL PRIMARY KEY,
+  dept_name VARCHAR(50) NOT NULL,
+  budget    DECIMAL(19,2) NOT NULL DEFAULT 0.00,
+  head_id   INTEGER NULL,
+  UNIQUE (dept_name)
+);
+CREATE TABLE Employees (
+  emp_id     SERIAL NOT NULL PRIMARY KEY,
+  fname      VARCHAR(30) NOT NULL,
+  lname      VARCHAR(30) NOT NULL,
+  tel        VARCHAR(15)  NOT NULL DEFAULT 'N/A',
+  email      VARCHAR(255) NOT NULL DEFAULT 'N/A',
+  dept_id    INTEGER NOT NULL,
+  manager_id INTEGER NULL,
+  salary     DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  FOREIGN KEY (dept_id)    REFERENCES Departments(dept_id),
+  FOREIGN KEY (manager_id) REFERENCES Employees(emp_id),
+  CHECK (salary &gt;= 0.00),
+  UNIQUE (fname, lname, dept_id),
+  CHECK (TRIM(fname) &lt;&gt; '' AND TRIM(lname) &lt;&gt; '')
+);</pre></div>
+<div class="blk"><h3>Circular FK</h3><p>Create first table <b>without</b> the circular FK, create the second, then ALTER the first:</p><pre class="code">ALTER TABLE Departments
+  ADD FOREIGN KEY (head_id) REFERENCES Employees(emp_id);</pre></div>
+<div class="blk"><h3>Auto-id tables (Exam 1 #3–4)</h3><pre class="code">-- 16-bit auto PK =&gt; SMALLSERIAL ; its FK col =&gt; SMALLINT
+dept_id   SMALLSERIAL PRIMARY KEY            -- Departments
+dept_id   SMALLINT NOT NULL                  -- Employees FK col
+emp_id    SERIAL PRIMARY KEY                 -- 32-bit auto
+salary    DECIMAL(10,2)   start_date DATE</pre></div>
+<div class="blk"><h3>ALTER TABLE</h3><pre class="code">ALTER TABLE Employees ADD COLUMN dob DATE;
+ALTER TABLE Employees ADD COLUMN sal_exp DECIMAL(15,2)
+      NOT NULL DEFAULT 0.00;
+ALTER TABLE Departments ALTER COLUMN dept_name SET NOT NULL;
+ALTER TABLE Employees   ALTER COLUMN dob DROP NOT NULL;
+ALTER TABLE Employees DROP COLUMN IF EXISTS manager_id;
+ALTER TABLE Departments ADD CONSTRAINT ck_b CHECK (budget &gt;= 0);
+ALTER TABLE Departments DROP CONSTRAINT ck_b;
+ALTER TABLE Employees ADD CONSTRAINT fk_d
+  FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+  ON DELETE CASCADE;        -- SET NULL needs nullable FK</pre></div>
+<div class="blk"><h3>Replace UNIQUE with a conditional CHECK (HW3 #3)</h3><pre class="code">ALTER TABLE Employees DROP CONSTRAINT employees_fname_lname_dept_id_key;
+ALTER TABLE Employees ADD CONSTRAINT ck_email CHECK (
+  manager_id IS NULL
+  OR email SIMILAR TO '_%@(contoso.com|contoso.net)');
+-- _ one char, % any more, then @ , then the two domains</pre></div>
+<div class="blk"><h3>Table gotchas</h3><ul><li>Drop an existing FK before replacing it. Existing rows must satisfy any new constraint.</li><li>Table constraints (UNIQUE(a,b), CHECK, FOREIGN KEY, PRIMARY KEY(a,b)) go after all columns.</li><li><code>DROP TABLE IF EXISTS t;</code> removes the object; DELETE removes rows.</li></ul></div>
+</section>
+
+<section class="page">
+  <div class="pagehdr"><span class="pl">COP 4710 — Final Exam Syntax (PostgreSQL / PL/pgSQL)</span><span class="pr">2 / 4 &nbsp;·&nbsp; Retrieval · Problem 2 (Joins · Subqueries · Set Ops · DML)</span></div>
+  <div class="blk"><h3>SELECT / JOIN (+ self join)</h3><pre class="code">SELECT DISTINCT e.emp_id,
+       e.fname || ' ' || e.lname          AS full_name,
+       d.dept_name, e.salary,
+       COALESCE(m.fname||' '||m.lname,'N/A') AS manager
+FROM Employees e
+JOIN Departments d ON e.dept_id = d.dept_id
+LEFT JOIN Employees m ON e.manager_id = m.emp_id
+WHERE e.salary BETWEEN 5000 AND 7000
+  AND e.dept_id IN (12,17,28)
+ORDER BY d.dept_name ASC, e.salary DESC
+LIMIT 10;</pre></div>
+<div class="blk"><h3>Join types</h3><ul><li><b>INNER</b> matches only · <b>LEFT/RIGHT OUTER</b> keep that side · <b>FULL OUTER</b> both · <b>CROSS</b> all combos.</li><li>Manager / head = <b>self join</b> (2nd alias). Use LEFT JOIN since it may be NULL.</li><li>A LEFT-join filter in <code>ON</code> keeps unmatched rows; in <code>WHERE</code> it removes them.</li></ul></div>
+<div class="blk"><h3>Predicates / NULL / patterns</h3><pre class="code">WHERE x IS NULL           -- never  x = NULL
+WHERE x IS DISTINCT FROM y -- NULL-safe  !=
+WHERE x NOT BETWEEN a AND b -- BETWEEN is inclusive
+WHERE fname LIKE 'J%n'     -- % = 0+ chars, _ = exactly 1
+WHERE name ILIKE '%research%'      -- case-insensitive
+WHERE code SIMILAR TO '(EMP|MGR)-[0-9]+'</pre><ul><li>LIKE: <code>%</code>=0+, <code>_</code>=1. SIMILAR TO: <code>|</code> alt, <code>[]</code> range, <code>+</code> 1+, <code>*</code> 0+, <code>.</code> literal.</li><li>Parenthesize mixed AND/OR. NOT LIKE / NOT SIMILAR TO negate.</li></ul></div>
+<div class="blk"><h3>Subqueries</h3><pre class="code">SELECT * FROM Employees WHERE dept_id IN (
+  SELECT dept_id FROM Departments WHERE budget &gt; 150000);
+-- "no employees": prefer NOT EXISTS (NULL-safe)
+SELECT * FROM Departments d WHERE NOT EXISTS (
+  SELECT 1 FROM Employees e WHERE e.dept_id = d.dept_id);</pre><ul><li><b>NOT IN trap:</b> one NULL in the subquery ⇒ no rows. Add <code>WHERE col IS NOT NULL</code> or use NOT EXISTS.</li><li>Scalar subquery returns ≤ 1 row; <code>IN</code> may return many.</li></ul></div>
+<div class="blk"><h3>WITH (CTE)</h3><pre class="code">WITH sums AS (
+  SELECT dept_id, SUM(salary) AS total
+  FROM Employees GROUP BY dept_id)
+SELECT * FROM sums WHERE total &gt; 50000;</pre></div>
+<div class="blk"><h3>Set operations</h3><pre class="code">SELECT email FROM Employees
+UNION      SELECT email FROM Contractors;  -- distinct
+SELECT email FROM Employees
+UNION ALL  SELECT email FROM Contractors;  -- keep dups
+-- INTERSECT = common ; EXCEPT = left minus right</pre><ul><li>Same column count/order + compatible types. Final <code>ORDER BY</code> after the combined query. <code>ALL</code> keeps multiplicities.</li></ul></div>
+<div class="blk"><h3>String / date / array helpers</h3><pre class="code">LOWER UPPER TRIM LTRIM RTRIM LENGTH LEFT(s,3) RIGHT(s,3)
+SUBSTRING(s FROM 2 FOR 4)  POSITION('x' IN s)  s1||' '||s2
+'123'::INTEGER     CAST(x AS DECIMAL(10,2))
+EXTRACT(MONTH FROM dt)  EXTRACT(DAY FROM dt)
+DATE '2025-01-01'   dt - INTERVAL '3 hours'
+ARRAY[1,2,3]  a[1]  CARDINALITY(a)  COALESCE(x,dflt)</pre><p>Arrays are 1-based. DATE literal vs INTERVAL duration.</p></div>
+<div class="blk"><h3>INSERT / UPDATE / DELETE</h3><pre class="code">INSERT INTO Departments(dept_id,dept_name,budget)
+  VALUES (1,'Accounting',100000),(2,'Sales',200000);
+INSERT INTO avail(item_id,qnt)
+  SELECT item_id,qnt FROM stock WHERE qnt &gt; 0;
+UPDATE Employees SET salary = salary*1.05
+  WHERE dept_id IN (SELECT dept_id FROM Employees
+    GROUP BY dept_id HAVING COUNT(*) &lt; 10);
+UPDATE avail a SET qnt = a.qnt + s.qnt
+  FROM stock s WHERE a.item_id = s.item_id;   -- UPDATE..FROM
+DELETE FROM Employees e USING Departments d
+  WHERE e.dept_id=d.dept_id AND d.budget &lt; 100000;
+-- add RETURNING col  to yield affected rows</pre></div>
+<div class="blk"><h3>Views / access</h3><pre class="code">CREATE OR REPLACE VIEW Emp_Info AS
+  SELECT emp_id,fname,lname,dept_id FROM Employees;
+REVOKE ALL ON Employees FROM PUBLIC;   -- hide salary col
+GRANT SELECT ON Emp_Info TO PUBLIC;    -- expose safe view
+GRANT SELECT (emp_id,fname) ON Employees TO some_role;</pre></div>
+</section>
+
+<section class="page">
+  <div class="pagehdr"><span class="pl">COP 4710 — Final Exam Syntax (PostgreSQL / PL/pgSQL)</span><span class="pr">3 / 4 &nbsp;·&nbsp; Aggregates · Functions · Problems 3 & 4</span></div>
+  <div class="blk"><h3>GROUP BY / HAVING</h3><pre class="code">SELECT d.dept_id, d.dept_name,
+       COUNT(e.emp_id)            AS n,
+       COALESCE(SUM(e.salary),0)  AS total,
+       MIN(e.salary),MAX(e.salary),AVG(e.salary)
+FROM Departments d
+LEFT JOIN Employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING COUNT(e.emp_id) &gt;= 5 AND AVG(e.salary) &gt; 5000
+ORDER BY total DESC;</pre><ul><li><b>WHERE</b> rows before grouping; <b>HAVING</b> groups after.</li><li><code>COUNT(*)</code> rows; <code>COUNT(col)</code> ignores NULL; <code>COUNT(DISTINCT col)</code> unique.</li><li>SUM/AVG/MIN/MAX may be NULL (COALESCE); COUNT = 0.</li><li>"Include empty" ⇒ LEFT JOIN + <code>COUNT(right_pk)</code> + drop HAVING.</li><li>GROUP BY every non-aggregate selected column.</li></ul></div>
+<div class="blk"><h3>Head name + count, include empty (Exam1 #9)</h3><pre class="code">SELECT d.dept_id, d.dept_name,
+  COALESCE(h.fname||' '||h.lname,'N/A') AS head,
+  COUNT(e.emp_id) AS num_employees
+FROM Departments d
+LEFT JOIN Employees e ON e.dept_id = d.dept_id
+LEFT JOIN Employees h ON d.head_id = h.emp_id
+GROUP BY d.dept_id, d.dept_name, h.fname, h.lname
+ORDER BY num_employees DESC;</pre></div>
+<div class="blk"><h3>Highest group total (ties)</h3><pre class="code">SELECT dept_id, SUM(salary) AS total FROM Employees
+GROUP BY dept_id ORDER BY total DESC LIMIT 1;  -- one
+WITH s AS (SELECT dept_id,SUM(salary) AS total
+  FROM Employees GROUP BY dept_id)             -- all ties
+SELECT * FROM s WHERE total=(SELECT MAX(total) FROM s);</pre><p>Never <code>MAX(SUM(...))</code> at one level — aggregate on two levels.</p></div>
+<div class="blk"><h3>FUNCTION (RETURNS + SELECT INTO)</h3><pre class="code">CREATE OR REPLACE FUNCTION f_summary(_id INTEGER)
+RETURNS VARCHAR(250) AS $$
+DECLARE _name VARCHAR(100); _n INTEGER;
+        _mx DECIMAL(15,2); _mn DECIMAL(15,2);
+BEGIN
+  SELECT dept_name INTO _name FROM Departments
+   WHERE dept_id = _id;
+  IF _name IS NULL THEN RETURN 'Dept not found'; END IF;
+  SELECT COUNT(*),MAX(salary),MIN(salary)
+    INTO _n,_mx,_mn FROM Employees WHERE dept_id=_id;
+  IF _n = 0 THEN RETURN 'No employees'; END IF;
+  RETURN _name||' has '||_n||' emp, max '||_mx||' min '||_mn;
+END; $$ LANGUAGE plpgsql;
+SELECT dept_id, f_summary(dept_id) FROM Departments;</pre><ul><li><code>SELECT..INTO v</code>; no row ⇒ NULL. Aggregate w/o GROUP BY = 1 row.</li><li>Assign with <code>:=</code>. Close <code>$$</code>, <code>END IF;</code>, <code>END;</code>, <code>LANGUAGE plpgsql</code>.</li><li>Trailing params may have defaults: <code>_a VARCHAR = NULL</code>.</li></ul></div>
+<div class="blk"><h3>Control flow</h3><pre class="code">IF _x = 0 THEN _x := 1;
+ELSIF _x &lt; 0 THEN _x := 2; ELSE _x := 3; END IF;
+FOR _i IN 1 .. CARDINALITY(arr) LOOP ... END LOOP;
+CASE _x WHEN 1 THEN _x:=2; ELSE _x:=0; END CASE;
+RAISE INFO 'Value: %', _x;   -- report
+RAISE EXCEPTION 'bad: %', v; -- raise error</pre></div>
+<div class="blk"><h3>Exceptions (string → number)</h3><pre class="code">BEGIN
+  _sal := _txt::DECIMAL(15,2);
+EXCEPTION
+  WHEN invalid_text_representation THEN RETURN -2.00;
+  WHEN numeric_value_out_of_range  THEN RETURN -3.00;
+  WHEN OTHERS THEN
+    RAISE INFO '% (%)', SQLERRM, SQLSTATE; RETURN -9.00;
+END;</pre><ul><li>Named conditions: invalid_text_representation, numeric_value_out_of_range, division_by_zero, unique_violation, foreign_key_violation, not_null_violation.</li><li><code>WHEN OTHERS</code> catch-all; <code>SQLERRM</code> msg, <code>SQLSTATE</code> code.</li></ul></div>
+<div class="blk"><h3>f_SetSalary (Exam2 #6)</h3><pre class="code">CREATE OR REPLACE FUNCTION f_SetSalary(
+  _emp_id BIGINT, _new_salary VARCHAR(20))
+RETURNS DECIMAL(15,2) AS $$
+DECLARE _sal DECIMAL(15,2);
+BEGIN
+  IF _emp_id IS NULL OR NOT EXISTS(
+     SELECT 1 FROM Employees WHERE emp_id=_emp_id)
+  THEN RETURN -1.00; END IF;
+  BEGIN _sal := _new_salary::DECIMAL(15,2);
+  EXCEPTION
+    WHEN invalid_text_representation THEN RETURN -2.00;
+    WHEN numeric_value_out_of_range  THEN RETURN -3.00;
+  END;
+  IF _sal &lt; 0 THEN RETURN -4.00; END IF;
+  UPDATE Employees SET salary=_sal WHERE emp_id=_emp_id;
+  RETURN _sal;
+END; $$ LANGUAGE plpgsql;</pre></div>
+<div class="blk"><h3>Composite return type</h3><pre class="code">CREATE TYPE dept_stats AS (n INTEGER, total NUMERIC);
+CREATE FUNCTION f_stats(_id INTEGER) RETURNS dept_stats
+AS $$ DECLARE _r dept_stats;
+BEGIN
+  SELECT COUNT(*),COALESCE(SUM(salary),0) INTO _r.n,_r.total
+   FROM Employees WHERE dept_id=_id;
+  RETURN _r;
+END; $$ LANGUAGE plpgsql;
+SELECT * FROM f_stats(1);   SELECT (f_stats(1)).total;</pre></div>
+</section>
+
+<section class="page">
+  <div class="pagehdr"><span class="pl">COP 4710 — Final Exam Syntax (PostgreSQL / PL/pgSQL)</span><span class="pr">4 / 4 &nbsp;·&nbsp; Procedures · Transactions · Triggers · Problems 4 & 5</span></div>
+  <div class="blk"><h3>PROCEDURE (IN/OUT + CALL)</h3><pre class="code">CREATE OR REPLACE PROCEDURE sp_MoveEmployee(
+  IN _emp_id INTEGER, IN _dept_id INTEGER,
+  OUT _code INTEGER, OUT _descr VARCHAR(200)) AS $$
+BEGIN
+  IF NOT EXISTS(SELECT 1 FROM Employees WHERE emp_id=_emp_id)
+  THEN _code:=-1; _descr:='Employee not found'; RETURN; END IF;
+  UPDATE Employees SET dept_id=_dept_id WHERE emp_id=_emp_id;
+  _code:=0; _descr:='SUCCESS';
+END; $$ LANGUAGE plpgsql;
+CALL sp_MoveEmployee(5,2,NULL,NULL);  -- OUT placeholders</pre><ul><li><b>Function</b>: has RETURNS, called in SELECT, returns value. <b>Procedure</b>: IN/OUT/INOUT, no RETURNS, <code>CALL</code>; bare <code>RETURN;</code> exits.</li></ul></div>
+<div class="blk"><h3>Transactions / ACID</h3><pre class="code">BEGIN;                           -- SQL transaction
+  UPDATE Acct SET bal=bal-500 WHERE acc=1001;
+  UPDATE Acct SET bal=bal+500 WHERE acc=2001;
+COMMIT;        -- or ROLLBACK;  if unsuccessful</pre><ul><li><b>A</b>tomic (all/none) <b>C</b>onsistent <b>I</b>solated <b>D</b>urable. A SQL error aborts ⇒ ROLLBACK.</li><li>Functions cannot COMMIT/ROLLBACK. BEGIN/END in PL/pgSQL is a code block, not a transaction.</li></ul></div>
+<div class="blk"><h3>Atomic transfer + exception</h3><pre class="code">DO $$ DECLARE _bal DECIMAL(19,2);
+BEGIN
+  UPDATE Acct SET bal=bal-500
+   WHERE acc=1001 AND bal&gt;=500 RETURNING bal INTO _bal;
+  IF _bal IS NULL THEN RAISE EXCEPTION 'Bad source'; END IF;
+  UPDATE Acct SET bal=bal+500 WHERE acc=2001;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Bad dest'; END IF;
+EXCEPTION WHEN OTHERS THEN
+  RAISE INFO 'Cancelled: %', SQLERRM;  -- changes rolled back
+END; $$ LANGUAGE plpgsql;</pre><ul><li>Exception block <b>auto-rolls-back</b> its own changes before the handler.</li><li><b>Zero rows is NOT an error</b> — validate with RETURNING..INTO / FOUND.</li></ul></div>
+<div class="blk"><h3>Atomic 2-update (Exam2 #9)</h3><pre class="code">DO $$ BEGIN
+  UPDATE Departments SET head_id=5 WHERE dept_id=2;
+  IF NOT FOUND THEN RAISE EXCEPTION 'No dept'; END IF;
+  UPDATE Employees SET dept_id=2 WHERE emp_id=5;
+  IF NOT FOUND THEN RAISE EXCEPTION 'No emp'; END IF;
+EXCEPTION WHEN OTHERS THEN
+  RAISE INFO 'Cancelled: %', SQLERRM;
+END; $$ LANGUAGE plpgsql;</pre></div>
+<div class="blk"><h3>TRIGGER = fn RETURNS TRIGGER + CREATE TRIGGER</h3><pre class="code">CREATE OR REPLACE FUNCTION f_tr_check()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.salary &lt; 0 THEN
+     RAISE EXCEPTION 'Salary must be &gt;= 0';  -- abort
+  END IF;
+  RETURN NEW;                                -- allow row
+END; $$ LANGUAGE plpgsql;
+CREATE TRIGGER tr_check
+  BEFORE INSERT OR UPDATE ON Employees
+  FOR EACH ROW EXECUTE FUNCTION f_tr_check();</pre><ul><li>Trigger fn: no args, returns TRIGGER. INSERT⇒NEW; UPDATE⇒OLD+NEW; DELETE⇒OLD.</li><li><b>BEFORE</b> row: RETURN NEW allows (edit NEW), RETURN OLD allows delete, RETURN NULL skips row, RAISE EXCEPTION aborts.</li><li><b>AFTER</b>: return value ignored (use to change other tables). FOR EACH ROW vs STATEMENT. Optional <code>WHEN(cond)</code>.</li></ul></div>
+<div class="blk"><h3>AFTER action trigger (HW4)</h3><pre class="code">CREATE OR REPLACE FUNCTION f_tr_sync() RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.head_id IS NOT NULL THEN
+    UPDATE Employees SET dept_id=NEW.dept_id
+     WHERE emp_id=NEW.head_id;   -- move head into its dept
+  END IF;
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+CREATE TRIGGER tr_sync AFTER INSERT OR UPDATE ON Departments
+  FOR EACH ROW WHEN (NEW.head_id IS NOT NULL)
+  EXECUTE FUNCTION f_tr_sync();</pre></div>
+<div class="blk"><h3>BEFORE validate / transform</h3><pre class="code">-- validate across tables (CHECK can't):
+SELECT dept_id INTO _d FROM Employees WHERE emp_id=NEW.manager_id;
+IF _d IS DISTINCT FROM NEW.dept_id THEN
+   RAISE EXCEPTION 'Manager not in dept'; END IF;
+RETURN NEW;
+-- transform NEW before storing:
+NEW.title := UPPER(TRIM(NEW.title)); RETURN NEW;
+-- update-only when changed:
+CREATE TRIGGER t BEFORE UPDATE ON Positions FOR EACH ROW
+  WHEN (NEW.title IS DISTINCT FROM OLD.title)
+  EXECUTE FUNCTION f_tr_title();</pre><p>Cross-table rule ⇒ trigger (plus FK). CHECK sees one row only.</p></div>
+<div class="blk"><h3>Drop objects</h3><pre class="code">DROP FUNCTION  IF EXISTS f_summary(INTEGER);
+DROP PROCEDURE IF EXISTS sp_MoveEmployee(INTEGER,INTEGER);
+DROP TRIGGER   IF EXISTS tr_sync ON Departments;</pre></div>
+</section>
+</body></html>
