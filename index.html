@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COP 4710 — Final Code Guide</title>
+<style>
+:root{
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --bg:#e9edf2;--surface:#ffffff;--surface-2:#f4f7fa;--ink:#182230;--ink-soft:#33414f;--muted:#5c6b7c;--faint:#8695a4;--line:#d8e0e8;--line-strong:#c3cedb;
+  --accent:#2f6f9f;--accent-strong:#1f5480;--accent-soft:#e6eef5;
+  --ok:#1f8a4c;--ok-bg:#e5f4ea;--ok-line:#bfe3cc;--bad:#c23b3b;--bad-bg:#fbe9e9;--bad-line:#f0c6c6;--warn:#b5861f;--warn-bg:#fbf3df;--warn-line:#ecd9a6;
+  --badge:#2b3a4a;--badge-ink:#eaf0f6;
+  --code-bg:#0f1b26;--code-ink:#dce7f0;--code-kw:#6cb6ff;--code-str:#a7e0a0;--code-com:#7f93a3;--code-num:#e6b96b;--code-fn:#d8a0e0;
+  --t0:#3763a8;--t1:#2f7d8f;--t2:#7b5cc4;--t3:#b5622f;--t4:#a83e69;--t5:#4a7c59;
+  --shadow: 0 1px 2px rgba(24,34,48,.05), 0 6px 20px rgba(24,34,48,.06);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e141b;--surface:#161e28;--surface-2:#1b2531;--ink:#e7edf4;--ink-soft:#c6d1dc;--muted:#93a2b2;--faint:#6d7d8d;--line:#26313d;--line-strong:#33404e;
+    --accent:#6aa7d4;--accent-strong:#8cbfe4;--accent-soft:#1c2a38;
+    --ok:#5cc98a;--ok-bg:#14261c;--ok-line:#2b4d38;--bad:#e88686;--bad-bg:#2a1618;--bad-line:#4d2a2c;--warn:#e3bb63;--warn-bg:#2a2314;--warn-line:#4d4126;
+    --badge:#32414f;--badge-ink:#eaf0f6;
+    --code-bg:#0b1016;--code-ink:#d7e2ec;
+    --t0:#6b9be0;--t1:#4fb0c2;--t2:#a58ae0;--t3:#d98b57;--t4:#d878a0;--t5:#6fb98a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#e9edf2;--surface:#ffffff;--surface-2:#f4f7fa;--ink:#182230;--ink-soft:#33414f;--muted:#5c6b7c;--faint:#8695a4;--line:#d8e0e8;--line-strong:#c3cedb;
+  --accent:#2f6f9f;--accent-strong:#1f5480;--accent-soft:#e6eef5;--ok:#1f8a4c;--ok-bg:#e5f4ea;--ok-line:#bfe3cc;--bad:#c23b3b;--bad-bg:#fbe9e9;--bad-line:#f0c6c6;--warn:#b5861f;--warn-bg:#fbf3df;--warn-line:#ecd9a6;
+  --badge:#2b3a4a;--badge-ink:#eaf0f6;--code-bg:#0f1b26;--code-ink:#dce7f0;
+  --t0:#3763a8;--t1:#2f7d8f;--t2:#7b5cc4;--t3:#b5622f;--t4:#a83e69;--t5:#4a7c59;--shadow:0 1px 2px rgba(24,34,48,.05),0 6px 20px rgba(24,34,48,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0e141b;--surface:#161e28;--surface-2:#1b2531;--ink:#e7edf4;--ink-soft:#c6d1dc;--muted:#93a2b2;--faint:#6d7d8d;--line:#26313d;--line-strong:#33404e;
+  --accent:#6aa7d4;--accent-strong:#8cbfe4;--accent-soft:#1c2a38;--ok:#5cc98a;--ok-bg:#14261c;--ok-line:#2b4d38;--bad:#e88686;--bad-bg:#2a1618;--bad-line:#4d2a2c;--warn:#e3bb63;--warn-bg:#2a2314;--warn-line:#4d4126;
+  --badge:#32414f;--badge-ink:#eaf0f6;--code-bg:#0b1016;--code-ink:#d7e2ec;
+  --t0:#6b9be0;--t1:#4fb0c2;--t2:#a58ae0;--t3:#d98b57;--t4:#d878a0;--t5:#6fb98a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent-strong)}
+::selection{background:var(--accent-soft)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink)}
+pre.codeblk{font-family:var(--mono);background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line-strong);border-radius:9px;padding:12px 14px;margin:9px 0 4px;font-size:12.9px;overflow-x:auto;white-space:pre;line-height:1.55;tab-size:2}
+.note pre.codeblk{font-size:11.9px}
+
+.masthead{border-bottom:1px solid var(--line-strong);background:linear-gradient(180deg, var(--surface), var(--surface-2))}
+.mast-inner{padding:30px 24px 22px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+h1.title{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-size:clamp(26px,4.4vw,40px);line-height:1.1;margin:.32em 0 .18em;text-wrap:balance;color:var(--ink)}
+.subtitle{color:var(--muted);max-width:80ch;font-size:16.5px;margin:0}
+.mast-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.theme-btn{flex:0 0 auto;font-family:var(--mono);font-size:12px;letter-spacing:.04em;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.callout{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:var(--ink-soft)}
+.callout b{color:var(--ink)}
+.scorebar{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pbar{flex:1 1 320px;min-width:220px;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.pbar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-strong));transition:width .5s ease}
+.pmeta{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pmeta b{color:var(--ink)}
+.reset{font-family:var(--sans);font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;padding:7px 14px;cursor:pointer}
+.reset:hover{border-color:var(--bad);color:var(--bad)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:36px;align-items:start;padding:28px 0 90px}
+.exam{min-width:0}
+.guide{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+.exam-toolbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px}
+.fbtn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.fbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fcount{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jump{font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.jump:hover{border-color:var(--accent);color:var(--accent-strong)}
+
+.part-head{scroll-margin-top:16px;margin:30px 0 14px;padding:4px 0 4px 16px;border-left:4px solid var(--hue)}
+.part-head:first-of-type{margin-top:4px}
+.part-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--hue);font-weight:600}
+.part-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(21px,3vw,27px);margin:.15em 0 .1em;letter-spacing:-.01em;text-wrap:balance}
+.part-head p{margin:0;color:var(--muted);max-width:76ch;font-size:14.5px}
+
+.qitem{display:flex;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.qbadge{flex:0 0 auto;width:54px;background:var(--badge);color:var(--badge-ink);display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-family:var(--mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.qbody{flex:1;min-width:0;padding:14px 18px 16px}
+.qmeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+.qtype{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--hue);border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:2px 8px}
+.seen-badge{display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--ok);border:1px solid var(--ok-line);background:var(--ok-bg);border-radius:6px;padding:2px 7px}
+.qitem.seen .seen-badge{display:inline-block}
+.star{flex:0 0 auto;margin-left:auto;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--faint);border-radius:7px;width:30px;height:26px;font-size:14px;line-height:1;display:grid;place-items:center;transition:.12s}
+.star:hover{border-color:var(--t4);color:var(--t4)}
+.star.on{background:var(--t4);border-color:var(--t4);color:#fff}
+.qtext{font-weight:500;font-size:15.5px;color:var(--ink);margin:0 0 6px;text-wrap:pretty}
+.qtext b{font-weight:700}
+.qtext code{font-weight:500}
+.qtext .reqtbl{border-collapse:collapse;margin:9px 0 2px;font-size:12.5px;width:100%}
+.qtext .reqtbl th,.qtext .reqtbl td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.qtext .reqtbl th{background:var(--surface-2);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.qtext .reqtbl td code{font-size:.92em}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pbtn{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:99px;padding:7px 15px;display:inline-flex;gap:7px;align-items:center}
+.pbtn:hover{border-color:var(--hue);color:var(--hue)}
+.pbtn.primary{border-color:var(--hue);background:var(--hue);color:#fff}
+.pbtn.primary:hover{filter:brightness(1.07);color:#fff}
+.scratch{display:none;margin-top:11px}
+.qitem.scratch-open .scratch{display:block;animation:fade .2s ease}
+.scratch textarea{width:100%;min-height:150px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:9px;padding:11px 13px;tab-size:2}
+.scratch textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.scratch .shint{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:5px}
+.solution{display:none;margin-top:13px;border-top:1px dashed var(--line);padding-top:4px}
+.qitem.sol-open .solution{display:block;animation:fade .25s ease}
+.solution .sol-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ok);margin:8px 0 2px}
+.solution p{margin:8px 0;font-size:14px;color:var(--ink-soft)}
+.solution p b{color:var(--ink)}
+.solution ul{margin:7px 0;padding-left:19px;font-size:14px;color:var(--ink-soft)}
+.solution li{margin:3px 0}.solution li::marker{color:var(--hue)}
+.solution code{font-size:.9em}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.qitem.hide,.part-head.hide{display:none}
+.empty-state{border:1px dashed var(--line-strong);border-radius:12px;padding:30px 18px;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface-2)}
+
+.guide-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.guide-head .glbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-strong);background:var(--surface);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.guide-head .gtitle{font-family:var(--serif);font-weight:600;font-size:15px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guide-close{display:none;flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;width:30px;height:30px;cursor:pointer}
+.guide-close:hover{border-color:var(--bad);color:var(--bad)}
+.guide-nav{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:10px 14px;border-bottom:1px solid var(--line)}
+.gchip{flex:0 0 auto;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:.14s}
+.gchip .gdot{width:8px;height:8px;border-radius:3px;background:var(--gh)}
+.gchip:hover{border-color:var(--gh);color:var(--ink)}
+.gchip.active{background:var(--gh);border-color:var(--gh);color:#fff}
+.gchip.active .gdot{background:rgba(255,255,255,.9)}
+.gchip.cramchip{--gh:var(--accent);font-weight:700}
+.guide-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 26px}
+.note{padding:14px 0;border-bottom:1px dashed var(--line)}
+.note:last-child{border-bottom:none}
+.note h4{margin:0 0 6px;font-size:14.5px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.note h4 .n{font-family:var(--mono);font-size:11.5px;color:var(--gh);font-weight:700}
+.note p{margin:0 0 6px;color:var(--ink-soft);font-size:14px}
+.note ul,.note ol{margin:6px 0 0;padding-left:19px;color:var(--ink-soft);font-size:14px}
+.note li{margin:3px 0}.note li::marker{color:var(--gh)}
+.note code{font-size:.86em}
+.note .kw{color:var(--gh);font-weight:600}
+.note .tbl{border-collapse:collapse;margin:8px 0;font-size:12px;width:100%}
+.note .tbl th,.note .tbl td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+.note .tbl th{background:var(--surface-2);font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600}
+.note .tbl td{color:var(--ink-soft)}.note .tbl td code{font-size:.92em}
+.cram h5{margin:15px 0 5px;font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gh);border-bottom:1px solid var(--line);padding-bottom:3px}
+.cram h5:first-child{margin-top:2px}
+.cram ul{margin:0 0 4px;padding-left:17px}
+.cram li{margin:4px 0;line-height:1.5;color:var(--ink-soft)}
+.cram li::marker{color:var(--gh)}
+.cram b{color:var(--ink)}.cram code{font-size:.85em}
+
+.guide-toggle{display:none;position:fixed;right:18px;bottom:18px;z-index:60;background:var(--accent);color:#fff;border:none;cursor:pointer;padding:12px 18px;border-radius:999px;box-shadow:var(--shadow);font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;gap:8px;align-items:center}
+.guide-toggle:hover{background:var(--accent-strong)}
+.scrim{display:none}
+footer{padding:26px 24px 50px;color:var(--faint);font-size:13px;border-top:1px solid var(--line);margin-top:10px}
+footer .mono{font-family:var(--mono)}
+
+@media (max-width:1024px){
+  .layout{grid-template-columns:1fr}
+  .guide{position:fixed;top:0;right:0;height:100vh;width:min(95vw,460px);border-radius:0;border:none;border-left:1px solid var(--line-strong);transform:translateX(100%);transition:transform .28s ease;z-index:65;box-shadow:-10px 0 30px rgba(10,16,22,.18)}
+  body.guide-open .guide{transform:translateX(0)}
+  .guide-close{display:grid;place-items:center}
+  .guide-toggle{display:inline-flex}
+  body.guide-open .guide-toggle{opacity:0;pointer-events:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,16,22,.4);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:64}
+  body.guide-open .scrim{opacity:1;pointer-events:auto}
+}
+@media (min-width:1025px){
+  .guide-close{display:grid;place-items:center}
+  body.guide-collapsed .layout{grid-template-columns:1fr}
+  body.guide-collapsed .guide{display:none}
+  body.guide-collapsed .guide-toggle{display:inline-flex}
+}
+@media (prefers-reduced-motion: reduce){.guide,.scrim,.pbar>span{transition:none}}
+@media (max-width:620px){.mast-inner{padding:24px 16px 18px}.wrap{padding:0 16px}.qbadge{width:44px}.qbody{padding:13px 14px 14px}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner wrap">
+    <div class="mast-top">
+      <div class="eyebrow"><span class="dot"></span> COP 4710 · Database Systems <span class="dot"></span> Final Exam · Code Writing</div>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle color theme"><span id="themeIcon">◐</span> <span id="themeLabel">Theme</span></button>
+    </div>
+    <h1 class="title">COP 4710 Final — SQL &amp; PL/pgSQL Code Guide</h1>
+    <p class="subtitle">A code-writing study guide for the final: <b>PostgreSQL / PL/pgSQL</b>. The exam is <b>5 code problems</b> — (1) create tables to 3NF with keys &amp; constraints, (2) retrieval with joins, subqueries &amp; UNION, (3) aggregate functions, (4) functions &amp; stored procedures, (5) triggers &amp; transaction management (COMMIT / ROLLBACK / <b>EXCEPTIONS</b>). Each practice problem has a scratch area to write your own answer, then a full worked solution. The right panel is a complete <b>syntax reference</b> for all five areas plus a ⚡ Cram Sheet.</p>
+    <div class="callout"><b>Exam is code only.</b> Built from the final cheat sheet, both exam-review problem sets, and homeworks 1–4 — all on the shared <code>Employees</code> / <code>Departments</code> schema. <b>Exceptions will be asked somewhere.</b> Watch the recurring traps: <code>NOT IN</code> with NULLs, <code>WHERE</code> (rows) vs <code>HAVING</code> (groups), <code>LEFT JOIN</code> + <code>COUNT(pk)</code> for "include empty", set operations need the same shape, <code>:=</code> for assignment, and closing every <code>$$</code>/<code>END IF</code>/<code>END;</code>. Your work (scratch answers, revealed solutions, ★) is saved in this browser.</div>
+    <div class="scorebar">
+      <div class="pbar"><span id="overallBar"></span></div>
+      <div class="pmeta"><b id="overallPct">0%</b> · <span id="overallCount">0 / 0</span> solutions viewed · <span id="flagCount">0 ★</span></div>
+      <button class="reset" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <main class="exam">
+      <div class="exam-toolbar" id="examBar">
+        <div class="filters" role="group" aria-label="Filter problems">
+          <button class="fbtn active" data-f="all" type="button">All</button>
+          <button class="fbtn" data-f="unseen" type="button">Not solved</button>
+          <button class="fbtn" data-f="starred" type="button">★ Review</button>
+        </div>
+        <div class="bar-right">
+          <button class="jump" id="toggleAll" type="button" title="Show or hide all solutions">Expand all</button>
+          <span class="fcount" id="fcount"></span>
+        </div>
+      </div>
+      <div class="exam-list" id="exam" aria-label="Practice problems"></div>
+      <div class="empty-state" id="emptyState" hidden></div>
+    </main>
+    <aside class="guide" id="guide" aria-label="Syntax reference">
+      <div class="guide-head">
+        <span class="glbl">Reference</span>
+        <span class="gtitle" id="gtitle">Syntax Reference</span>
+        <button class="guide-close" id="guideClose" type="button" aria-label="Hide reference" title="Hide reference">✕</button>
+      </div>
+      <div class="guide-nav" id="gnav" role="tablist"></div>
+      <div class="guide-body" id="gbody"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<button class="guide-toggle" id="guideToggle" type="button" aria-label="Open reference">📖 Reference</button>
+
+<footer class="wrap">
+  <div class="mono">COP 4710 — Database Systems · Final Exam (code only) · PostgreSQL / PL/pgSQL. Built from the final cheat sheet, Exam 1 &amp; 2 review problems, and homeworks 1–4.</div>
+  <div style="margin-top:8px">Write each answer in the scratch box first, then reveal the solution. Keep the ⚡ Cram Sheet open for the traps and the per-section templates.</div>
+</footer>
+
+<script>
+/* =========================================================
+   SYNTAX REFERENCE (right panel) — blocks: {html} or {code}
+   ========================================================= */
+const SECTIONS = [
+{ id:"found", short:"Foundations", tag:"Normalization & Types", title:"Foundations: Normal Forms & Data Types",
+  notes:[
+   {h:"Normal forms", blocks:[
+     {html:`<ul>
+       <li><b class="kw">1NF</b> — atomic values, no repeating groups / arrays-as-columns. One value per cell.</li>
+       <li><b class="kw">2NF</b> — 1NF <i>and</i> no non-key column depends on only <b>part</b> of a composite key (partial dependency). Tables with a single-column key are automatically in 2NF.</li>
+       <li><b class="kw">3NF</b> — 2NF <i>and</i> no <b>transitive</b> dependency: non-key columns depend only on the key, not on another non-key column.</li>
+       <li>Rule of thumb: a <code>dept_name</code> inside <code>Employees</code> is a 3NF violation (it belongs to the department). Split it into <code>Departments</code> and reference <code>dept_id</code>.</li></ul>`}]},
+   {h:"Keys & constraints", blocks:[
+     {html:`<ul><li><b>PK</b> = UNIQUE + NOT NULL. Composite: <code>PRIMARY KEY(a,b)</code> or <code>UNIQUE(a,b)</code> tests the combination.</li>
+       <li><b>FK</b> references a PK/UNIQUE column; the FK and referenced types must match. <code>ON DELETE CASCADE / SET NULL</code> (SET NULL needs a nullable FK).</li>
+       <li>A <code>CHECK</code> passes on TRUE or UNKNOWN; use NOT NULL separately. CHECK cannot query another table (use a trigger for cross-table rules).</li></ul>`}]},
+   {h:"Data types", blocks:[
+     {html:`<table class="tbl"><tbody>
+       <tr><td><code>SMALLINT</code></td><td>16-bit integer</td></tr>
+       <tr><td><code>INTEGER</code></td><td>32-bit integer</td></tr>
+       <tr><td><code>BIGINT</code></td><td>64-bit integer</td></tr>
+       <tr><td><code>SMALLSERIAL / SERIAL / BIGSERIAL</code></td><td>auto-numbered 16/32/64-bit</td></tr>
+       <tr><td><code>DECIMAL(p,s)</code> / <code>NUMERIC(p,s)</code></td><td>p total digits, s after the dot</td></tr>
+       <tr><td><code>VARCHAR(n)</code>, <code>TEXT</code>, <code>BOOLEAN</code></td><td>string / text / true-false</td></tr>
+       <tr><td><code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td><td>date / time / both</td></tr></tbody></table>
+       <p>16-bit auto PK → <code>SMALLSERIAL</code>; its FK column is <code>SMALLINT</code>. 32-bit auto PK → <code>SERIAL</code>; FK column <code>INTEGER</code>.</p>`}]}
+  ]},
+{ id:"tables", short:"P1 Tables", tag:"Problem 1", title:"P1 · Tables & Constraints (3NF)",
+  notes:[
+   {h:"CREATE TABLE", blocks:[
+     {code:`CREATE TABLE Departments (
+  dept_id   SMALLSERIAL PRIMARY KEY,
+  dept_name VARCHAR(100) NOT NULL UNIQUE,
+  head_id   INTEGER NULL,            -- FK added later (circular)
+  budget    DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  CHECK (budget >= 0)
+);`},
+     {html:`<p>Column constraints inline; table constraints (<code>UNIQUE(a,b)</code>, <code>CHECK(...)</code>, <code>FOREIGN KEY(...)</code>, <code>PRIMARY KEY(a,b)</code>) at the end.</p>`}]},
+   {h:"Circular foreign keys", blocks:[
+     {html:`<p>When two tables reference each other: create the first <b>without</b> the circular FK, create the second, then <code>ALTER</code> the first to add it.</p>`},
+     {code:`ALTER TABLE Departments
+  ADD FOREIGN KEY (head_id) REFERENCES Employees(emp_id);`}]},
+   {h:"ALTER TABLE", blocks:[
+     {code:`ALTER TABLE Employees ADD COLUMN dob DATE;
+ALTER TABLE Employees ADD COLUMN x INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE Employees ALTER COLUMN dept_name SET NOT NULL;
+ALTER TABLE Employees ALTER COLUMN dob DROP NOT NULL;
+ALTER TABLE Employees DROP COLUMN IF EXISTS manager_id;
+ALTER TABLE Departments ADD CONSTRAINT ck_budget CHECK (budget >= 0);
+ALTER TABLE Departments DROP CONSTRAINT ck_budget;
+ALTER TABLE Employees ADD CONSTRAINT fk_dept
+  FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+  ON DELETE CASCADE;`},
+     {html:`<p>Drop an existing FK before replacing it. Existing rows must satisfy any new constraint.</p>`}]}
+  ]},
+{ id:"retrieval", short:"P2 Retrieval", tag:"Problem 2", title:"P2 · Retrieval: Joins, Subqueries, Set Ops",
+  notes:[
+   {h:"SELECT / JOIN template", blocks:[
+     {code:`SELECT DISTINCT e.emp_id,
+       e.fname || ' ' || e.lname AS full_name,
+       d.dept_name, e.salary,
+       COALESCE(m.fname || ' ' || m.lname, 'N/A') AS manager
+FROM Employees e
+JOIN Departments d ON e.dept_id = d.dept_id
+LEFT JOIN Employees m ON e.manager_id = m.emp_id   -- self join
+WHERE e.salary BETWEEN 5000 AND 7000
+ORDER BY d.dept_name ASC, e.salary DESC;`},
+     {html:`<p><b>INNER</b> = only matches · <b>LEFT/RIGHT OUTER</b> = keep that side · <b>FULL OUTER</b> = both · <b>CROSS</b> = all combinations. A manager/head is a <b>self join</b> with a second alias; use <b>LEFT JOIN</b> since it may be NULL.</p>`}]},
+   {h:"Predicates, patterns, NULL", blocks:[
+     {code:`WHERE x IS NULL                 -- never  x = NULL
+WHERE x IS DISTINCT FROM y      -- NULL-safe !=
+WHERE x NOT BETWEEN a AND b     -- BETWEEN is inclusive
+WHERE fname LIKE 'J%n'          -- % = 0+ chars, _ = exactly 1
+WHERE dept_name ILIKE '%research%'      -- case-insensitive
+WHERE email SIMILAR TO '_%@(contoso.com|contoso.net)'`},
+     {html:`<p>LIKE: <code>%</code> zero+ chars, <code>_</code> one char. SIMILAR TO: <code>|</code> alternation, <code>[]</code> range, <code>+</code> one+, <code>*</code> zero+ (and <code>.</code> is literal). Parenthesize mixed AND/OR.</p>`}]},
+   {h:"Subqueries & set operations", blocks:[
+     {code:`SELECT * FROM Departments d WHERE NOT EXISTS (
+  SELECT 1 FROM Employees e WHERE e.dept_id = d.dept_id);
+
+SELECT email FROM Employees
+UNION      SELECT email FROM Contractors;   -- distinct
+SELECT email FROM Employees
+UNION ALL  SELECT email FROM Contractors;   -- keep dups`},
+     {html:`<p><code>IN</code> may return many rows; a scalar subquery must return ≤ 1. <b><code>NOT IN</code> trap:</b> a NULL in the subquery makes the whole thing UNKNOWN — add <code>WHERE col IS NOT NULL</code> (or use <code>NOT EXISTS</code>). Set ops need the <b>same column count/order and compatible types</b>; final <code>ORDER BY</code> goes after the combined query. <code>INTERSECT</code> = common, <code>EXCEPT</code> = left minus right; <code>ALL</code> keeps multiplicities.</p>`}]}
+  ]},
+{ id:"aggregates", short:"P3 Aggregates", tag:"Problem 3", title:"P3 · Aggregates, GROUP BY, HAVING",
+  notes:[
+   {h:"GROUP BY / HAVING template", blocks:[
+     {code:`SELECT d.dept_id, d.dept_name,
+       COUNT(e.emp_id) AS n,
+       COALESCE(SUM(e.salary), 0) AS total,
+       MIN(e.salary), MAX(e.salary), AVG(e.salary)
+FROM Departments d
+LEFT JOIN Employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING COUNT(e.emp_id) >= 5 AND AVG(e.salary) > 5000
+ORDER BY total DESC;`},
+     {html:`<ul>
+       <li><b>WHERE</b> filters rows <i>before</i> grouping; <b>HAVING</b> filters groups <i>after</i>.</li>
+       <li><code>COUNT(*)</code> counts rows; <code>COUNT(col)</code> ignores NULL; <code>COUNT(DISTINCT col)</code> unique non-NULL.</li>
+       <li>SUM/AVG/MIN/MAX may return NULL (wrap in <code>COALESCE</code>); COUNT returns 0.</li>
+       <li>"Include empty groups" → <b>LEFT JOIN</b> and <code>COUNT(right-side PK)</code>, and <b>drop HAVING</b>.</li>
+       <li>GROUP BY every non-aggregate selected column (exam rule).</li></ul>`}]},
+   {h:"Highest group total (ties)", blocks:[
+     {code:`-- one winner:
+SELECT dept_id, SUM(salary) AS total FROM Employees
+GROUP BY dept_id ORDER BY total DESC LIMIT 1;
+
+-- all ties (two query levels — never MAX(SUM(...)) ):
+WITH s AS (SELECT dept_id, SUM(salary) AS total
+           FROM Employees GROUP BY dept_id)
+SELECT * FROM s WHERE total = (SELECT MAX(total) FROM s);`}]}
+  ]},
+{ id:"routines", short:"P4 Functions", tag:"Problem 4", title:"P4 · Functions & Stored Procedures",
+  notes:[
+   {h:"FUNCTION (RETURNS + SELECT ... INTO)", blocks:[
+     {code:`CREATE OR REPLACE FUNCTION f_summary(_id INTEGER)
+RETURNS VARCHAR(250) AS $$
+DECLARE _name VARCHAR(100); _n INTEGER;
+BEGIN
+  SELECT dept_name INTO _name FROM Departments WHERE dept_id = _id;
+  IF _name IS NULL THEN RETURN 'Dept not found'; END IF;
+  SELECT COUNT(*) INTO _n FROM Employees WHERE dept_id = _id;
+  RETURN _name || ' has ' || _n || ' employees';
+END; $$ LANGUAGE plpgsql;
+
+SELECT f_summary(5);                         -- call it
+SELECT dept_id, f_summary(dept_id) FROM Departments;`},
+     {html:`<p><code>SELECT ... INTO var</code> assigns variables; no row → NULL. Use <code>:=</code> to assign. Close <code>END IF;</code> and <code>END;</code>, tag with <code>$$</code>, end with <code>LANGUAGE plpgsql</code>. Default params: <code>_arg VARCHAR = NULL</code> (trailing params only).</p>`}]},
+   {h:"Control flow & exceptions", blocks:[
+     {code:`IF _x = 0 THEN _x := 1;
+ELSIF _x < 0 THEN _x := 2;
+ELSE _x := 3; END IF;
+
+FOR _i IN 1 .. CARDINALITY(arr) LOOP ... END LOOP;
+
+-- nested block to catch a bad cast:
+BEGIN
+  _sal := _txt::DECIMAL(15,2);
+EXCEPTION
+  WHEN invalid_text_representation THEN RETURN -2.00;
+  WHEN numeric_value_out_of_range THEN RETURN -3.00;
+  WHEN OTHERS THEN RAISE INFO '%', SQLERRM; RETURN -9.00;
+END;`},
+     {html:`<p><code>RAISE INFO</code> reports; <code>RAISE EXCEPTION</code> raises an error. <code>WHEN OTHERS</code> catches most; <code>SQLERRM</code> is the message, <code>SQLSTATE</code> the code.</p>`}]},
+   {h:"PROCEDURE (OUT + CALL)", blocks:[
+     {code:`CREATE OR REPLACE PROCEDURE sp_MoveEmployee(
+  IN _emp_id INTEGER, IN _dept_id INTEGER,
+  OUT _code INTEGER, OUT _descr VARCHAR(200)) AS $$
+BEGIN
+  IF _emp_id NOT IN (SELECT emp_id FROM Employees) THEN
+     _code := -1; _descr := 'Employee not found'; RETURN;
+  END IF;
+  UPDATE Employees SET dept_id = _dept_id WHERE emp_id = _emp_id;
+  _code := 0; _descr := 'SUCCESS';
+END; $$ LANGUAGE plpgsql;
+
+CALL sp_MoveEmployee(5, 2, NULL, NULL);      -- OUT placeholders`},
+     {html:`<p><b>Function</b>: has <code>RETURNS</code>, called inside <code>SELECT</code>, returns a value. <b>Procedure</b>: no <code>RETURNS</code>, uses <code>IN/OUT/INOUT</code> params, invoked with <code>CALL</code>; bare <code>RETURN;</code> exits.</p>`}]}
+  ]},
+{ id:"triggers", short:"P5 Triggers/Tx", tag:"Problem 5", title:"P5 · Triggers & Transactions",
+  notes:[
+   {h:"Trigger = function RETURNS TRIGGER + CREATE TRIGGER", blocks:[
+     {code:`CREATE OR REPLACE FUNCTION f_tr_check() RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.salary < 0 THEN
+     RAISE EXCEPTION 'Salary must be >= 0';   -- aborts statement
+  END IF;
+  RETURN NEW;                                 -- allow the row
+END; $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tr_check
+  BEFORE INSERT OR UPDATE ON Employees
+  FOR EACH ROW EXECUTE FUNCTION f_tr_check();`},
+     {html:`<ul>
+       <li>Trigger function takes no args, returns <code>TRIGGER</code>. <code>CREATE TRIGGER</code> attaches it to an event.</li>
+       <li>INSERT → <code>NEW</code>; UPDATE → <code>OLD</code>+<code>NEW</code>; DELETE → <code>OLD</code>.</li>
+       <li><b>BEFORE</b> row: <code>RETURN NEW</code> allows insert/update (you may edit NEW), <code>RETURN OLD</code> allows delete, <code>RETURN NULL</code> silently skips the row, <code>RAISE EXCEPTION</code> aborts. <b>AFTER</b>: return value ignored (use it to change <i>other</i> tables).</li>
+       <li><code>FOR EACH ROW</code> vs <code>FOR EACH STATEMENT</code>; optional <code>WHEN (condition)</code>. <code>EXECUTE PROCEDURE</code> is accepted legacy spelling.</li></ul>`}]},
+   {h:"Transactions / ACID", blocks:[
+     {code:`BEGIN;                          -- SQL transaction
+UPDATE Accounts SET balance = balance - 500 WHERE acc_no = 1001;
+UPDATE Accounts SET balance = balance + 500 WHERE acc_no = 2001;
+COMMIT;                         -- or ROLLBACK; if unsuccessful`},
+     {html:`<p><b>A</b>tomicity (all or none) · <b>C</b>onsistency · <b>I</b>solation · <b>D</b>urability. A SQL error aborts the transaction → <code>ROLLBACK</code>. A <code>DO</code>/function <code>BEGIN..EXCEPTION..END</code> block <b>auto-rolls-back its own changes</b> before the handler runs. Zero affected rows is <b>not</b> an error — validate with <code>RETURNING ... INTO</code> or <code>FOUND</code>. Functions cannot <code>COMMIT/ROLLBACK</code>.</p>`}]}
+  ]}
+];
+
+/* =========================================================
+   PRACTICE PROBLEMS — sol blocks: {html} or {code}
+   ========================================================= */
+const PROBLEMS = {
+found:[
+  {n:"F1", tag:"Normalization", prompt:`A table <code>Employees</code> has columns <code>fname, lname, dept_name, tel, email, salary, supervisor</code> (supervisor = the direct supervisor's full name). Does it satisfy good normal form? Explain which form it breaks and rewrite it correctly.`,
+   sol:[
+     {html:`<p><b>Problems.</b> With a single-column key it is trivially in 2NF, but it fails <b>3NF</b>: <code>dept_name</code> is an attribute of the <i>department</i>, not the employee — a transitive dependency that causes update/insert/delete anomalies (rename a department in many rows, can't store a department with no employees). <code>supervisor</code> as a full-name string duplicates data and isn't a real reference; it should be a foreign key to an employee id.</p>`},
+     {html:`<p><b>Fix:</b> give the department its own table and reference its id; replace the supervisor name with a self-referencing <code>manager_id</code>.</p>`},
+     {code:`CREATE TABLE Departments (
+  dept_id   SERIAL PRIMARY KEY,
+  dept_name VARCHAR(100) NOT NULL UNIQUE
+);
+CREATE TABLE Employees (
+  emp_id     SERIAL PRIMARY KEY,
+  fname      VARCHAR(30) NOT NULL,
+  lname      VARCHAR(30) NOT NULL,
+  dept_id    INTEGER NOT NULL REFERENCES Departments(dept_id),
+  manager_id INTEGER NULL REFERENCES Employees(emp_id),
+  tel        VARCHAR(15),
+  email      VARCHAR(255),
+  salary     DECIMAL(10,2)
+);`}]},
+  {n:"F2", tag:"Normalization", prompt:`<b>(Exam 1 #2)</b> The <code>Employees</code> table has a <code>dept_name</code> column. Why is this not good, and how do you fix it?`,
+   sol:[
+     {html:`<p><b>Why it's bad:</b> <code>dept_name</code> depends on the department, not on <code>emp_id</code> — a <b>transitive dependency (3NF violation)</b>. It stores the department name redundantly in every employee row, causing anomalies: renaming a department means updating many rows, and a department with no employees can't exist.</p>
+       <p><b>Fix:</b> move the department into its own table and reference it by id.</p>`},
+     {code:`CREATE TABLE Departments (
+  dept_id   SMALLSERIAL PRIMARY KEY,
+  dept_name VARCHAR(100) NOT NULL UNIQUE
+);
+-- Employees keeps only the foreign key, not the name:
+ALTER TABLE Employees DROP COLUMN dept_name;
+ALTER TABLE Employees ADD COLUMN dept_id SMALLINT NOT NULL;
+ALTER TABLE Employees ADD FOREIGN KEY (dept_id)
+  REFERENCES Departments(dept_id);`}]}
+],
+tables:[
+  {n:"P1.1", tag:"CREATE TABLE · 3NF", prompt:`<b>(Exam 1 #3–4)</b> Create both tables. <code>Employees</code>: <code>emp_id</code> 32-bit auto PK from 1; <code>fname</code>/<code>lname</code> VARCHAR(50) NOT NULL; <code>dept_id</code> 16-bit int; <code>manager_id</code> self-FK (pick type/nullability); <code>salary</code> max 10 digits, 2 decimals; <code>start_date</code> DATE; <code>tel</code> VARCHAR(15); <code>email</code> VARCHAR(255). <code>Departments</code>: <code>dept_id</code> 16-bit auto PK; <code>dept_name</code> VARCHAR(100); <code>dept_head</code> FK to an employee (type/nullability); <code>budget</code> max 14 digits, 2 decimals.`,
+   sol:[
+     {html:`<p>The two tables reference each other (circular FK), so create <code>Departments</code> first <b>without</b> the <code>dept_head</code> FK, then <code>Employees</code>, then <code>ALTER</code> the FK in. A 16-bit auto key is <code>SMALLSERIAL</code>; its FK column is <code>SMALLINT</code>. <code>manager_id</code> is nullable (top employees have no manager) and the same type as <code>emp_id</code> (<code>INTEGER</code>).</p>`},
+     {code:`CREATE TABLE Departments (
+  dept_id   SMALLSERIAL PRIMARY KEY,   -- 16-bit, auto from 1
+  dept_name VARCHAR(100) NOT NULL,
+  dept_head INTEGER NULL,              -- FK added after Employees exists
+  budget    DECIMAL(14,2)
+);
+
+CREATE TABLE Employees (
+  emp_id     SERIAL PRIMARY KEY,       -- 32-bit, auto from 1
+  fname      VARCHAR(50) NOT NULL,
+  lname      VARCHAR(50) NOT NULL,
+  dept_id    SMALLINT NOT NULL,        -- matches Departments.dept_id
+  manager_id INTEGER NULL,             -- self FK, nullable
+  salary     DECIMAL(10,2),
+  start_date DATE,
+  tel        VARCHAR(15),
+  email      VARCHAR(255),
+  FOREIGN KEY (dept_id)    REFERENCES Departments(dept_id),
+  FOREIGN KEY (manager_id) REFERENCES Employees(emp_id)
+);
+
+ALTER TABLE Departments
+  ADD FOREIGN KEY (dept_head) REFERENCES Employees(emp_id);`}]},
+  {n:"P1.2", tag:"Full constraints", prompt:`Reproduce the course's canonical schema with <b>all</b> constraints: PKs, both FKs (including the self-FK and the circular <code>head_id</code> FK), a <code>UNIQUE(fname,lname,dept_id)</code>, <code>CHECK(salary &gt;= 0)</code>, non-empty name checks, and sensible NOT NULL / DEFAULT values.`,
+   sol:[
+     {code:`CREATE TABLE Departments (
+  dept_id   INTEGER NOT NULL PRIMARY KEY,
+  dept_name VARCHAR(50) NOT NULL,
+  budget    DECIMAL(19,2) NOT NULL DEFAULT 0.00,
+  head_id   INTEGER NULL,
+  UNIQUE (dept_name)
+);
+
+CREATE TABLE Employees (
+  emp_id     SERIAL NOT NULL PRIMARY KEY,
+  fname      VARCHAR(30) NOT NULL,
+  lname      VARCHAR(30) NOT NULL,
+  tel        VARCHAR(15)  NOT NULL DEFAULT 'N/A',
+  email      VARCHAR(255) NOT NULL DEFAULT 'N/A',
+  dept_id    INTEGER NOT NULL,
+  manager_id INTEGER NULL,
+  salary     DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  FOREIGN KEY (dept_id)    REFERENCES Departments(dept_id),
+  FOREIGN KEY (manager_id) REFERENCES Employees(emp_id),
+  CHECK (salary >= 0.00),
+  UNIQUE (fname, lname, dept_id),
+  CHECK (TRIM(fname) <> '' AND TRIM(lname) <> '')
+);
+
+ALTER TABLE Departments
+  ADD FOREIGN KEY (head_id) REFERENCES Employees(emp_id);`},
+     {html:`<p>This is the schema homeworks 3 &amp; 4 and the cheat sheet all use — worth being able to write from memory.</p>`}]},
+  {n:"P1.3", tag:"ALTER TABLE", prompt:`<b>(Exam 2 #3–5)</b> Three alterations: (a) add a NOT NULL constraint to <code>Departments.dept_name</code>; (b) drop the <code>manager_id</code> column from <code>Employees</code>; (c) add <code>salary_expectation DECIMAL(15,2)</code> that is NOT NULL and defaults to 0.00.`,
+   sol:[
+     {code:`-- (a)
+ALTER TABLE Departments ALTER COLUMN dept_name SET NOT NULL;
+
+-- (b)
+ALTER TABLE Employees DROP COLUMN manager_id;
+
+-- (c)
+ALTER TABLE Employees
+  ADD COLUMN salary_expectation DECIMAL(15,2) NOT NULL DEFAULT 0.00;`},
+     {html:`<p>Adding a NOT NULL + DEFAULT column fills existing rows with the default, so it succeeds even on a non-empty table. If a foreign key referenced <code>manager_id</code> you'd drop that constraint first; here the self-FK lives on the column itself and is removed with it.</p>`}]},
+  {n:"P1.4", tag:"Replace constraint · CHECK", prompt:`<b>(HW3 #3)</b> Replace <code>UNIQUE(fname,lname,dept_id)</code> with a constraint enforcing: <b>if the employee has a manager, the email must be "at least one symbol before <code>@</code>, then <code>contoso.com</code> or <code>contoso.net</code>"</b>.`,
+   sol:[
+     {code:`ALTER TABLE Employees DROP CONSTRAINT employees_fname_lname_dept_id_key;
+
+ALTER TABLE Employees ADD CONSTRAINT ck_email_format
+  CHECK (
+    manager_id IS NULL
+    OR email SIMILAR TO '_%@(contoso.com|contoso.net)'
+  );`},
+     {html:`<ul>
+       <li><code>manager_id IS NULL OR ...</code> — the rule only applies when a manager is assigned (CHECK passes on TRUE or UNKNOWN).</li>
+       <li>Pattern <code>_%@(contoso.com|contoso.net)</code>: <code>_</code> = at least one symbol, <code>%</code> = any more, then <code>@</code>, then the two allowed domains via <code>|</code> alternation. In <code>SIMILAR TO</code> the <code>.</code> is a literal dot.</li>
+       <li>The auto-generated UNIQUE constraint name is usually <code>&lt;table&gt;_&lt;cols&gt;_key</code>; check it with <code>\\d Employees</code> if unsure.</li></ul>`}]}
+],
+retrieval:[
+  {n:"P2.1", tag:"Join + self join", prompt:`<b>(Exam 1 #8)</b> Return, from <code>Employees</code> and <code>Departments</code>: employee id, last name, first name, department name, salary, manager's last name, manager's full name, tel, email.`,
+   sol:[
+     {code:`SELECT e.emp_id,
+       e.lname                        AS emp_last_name,
+       e.fname                        AS emp_first_name,
+       d.dept_name,
+       e.salary,
+       m.lname                        AS manager_last_name,
+       m.fname || ' ' || m.lname      AS manager_full_name,
+       e.tel,
+       e.email
+FROM Employees e
+JOIN Departments d ON e.dept_id = d.dept_id
+LEFT JOIN Employees m ON e.manager_id = m.emp_id;`},
+     {html:`<p>The manager is the same table under a second alias <code>m</code> (a <b>self join</b>). Use <b>LEFT JOIN</b> so employees with no manager still appear (their manager columns come out NULL — wrap in <code>COALESCE(..., 'N/A')</code> if the output must show a placeholder).</p>`}]},
+  {n:"P2.2", tag:"DELETE + subquery", prompt:`<b>(Exam 1 #5)</b> Remove all employees in the department called <code>'Research and Development'</code> whose salary is less than 5000.00.`,
+   sol:[
+     {code:`DELETE FROM Employees
+WHERE salary < 5000.00
+  AND dept_id = (SELECT dept_id FROM Departments
+                 WHERE dept_name = 'Research and Development');`},
+     {html:`<p>A scalar subquery (one department id) is fine with <code>=</code>. If the name might match several departments use <code>IN (...)</code> instead. Equivalent with a join: <code>DELETE FROM Employees e USING Departments d WHERE e.dept_id = d.dept_id AND d.dept_name = '...' AND e.salary &lt; 5000;</code></p>`}]},
+  {n:"P2.3", tag:"UPDATE + LIKE", prompt:`<b>(Exam 1 #7)</b> Increase salary by 10% for every employee whose first name starts with <b>J</b> and ends with <b>n</b> (e.g. John, Jonathan) and whose salary is below 3000.00.`,
+   sol:[
+     {code:`UPDATE Employees
+SET salary = salary * 1.10
+WHERE fname LIKE 'J%n'
+  AND salary < 3000.00;`},
+     {html:`<p><code>'J%n'</code>: <code>J</code> literal, <code>%</code> any middle, <code>n</code> literal end. <code>LIKE</code> is case-sensitive — use <code>ILIKE</code> if case shouldn't matter.</p>`}]},
+  {n:"P2.4", tag:"NOT EXISTS / DELETE", prompt:`<b>(Exam 1 #11)</b> Delete the empty departments — those with no employees associated with them.`,
+   sol:[
+     {code:`DELETE FROM Departments d
+WHERE NOT EXISTS (
+  SELECT 1 FROM Employees e WHERE e.dept_id = d.dept_id
+);`},
+     {html:`<p><code>NOT EXISTS</code> is NULL-safe and the clearest way to say "has no matching employees". Avoid <code>dept_id NOT IN (SELECT dept_id FROM Employees)</code> unless you filter out NULLs — a single NULL makes <code>NOT IN</code> return no rows.</p>`}]},
+  {n:"P2.5", tag:"Set operation · UNION", prompt:`Produce one list of every distinct email address that belongs to either an employee or a contractor (tables <code>Employees</code> and <code>Contractors</code>). Then show how to keep duplicates instead.`,
+   sol:[
+     {code:`-- distinct emails from both tables:
+SELECT email FROM Employees
+UNION
+SELECT email FROM Contractors
+ORDER BY email;
+
+-- keep every row (duplicates included):
+SELECT email FROM Employees
+UNION ALL
+SELECT email FROM Contractors;`},
+     {html:`<p><code>UNION</code> removes duplicates; <code>UNION ALL</code> keeps them (and is faster). Both sides need the <b>same number of columns, in the same order, with compatible types</b>. A single <code>ORDER BY</code> goes after the whole combined query.</p>`}]},
+  {n:"P2.6", tag:"Subquery + condition", prompt:`<b>(HW3 #1)</b> List all departments that have fewer than 5 employees <b>and</b> have a designated department head (<code>head_id</code> is not null).`,
+   sol:[
+     {code:`SELECT d.dept_id, d.dept_name, d.head_id
+FROM Departments d
+WHERE d.head_id IS NOT NULL
+  AND (SELECT COUNT(*) FROM Employees e
+       WHERE e.dept_id = d.dept_id) < 5;`},
+     {html:`<p>A correlated scalar subquery counts each department's employees. Equivalent with a group/having join, but the subquery keeps departments with <b>zero</b> employees (a <code>JOIN ... GROUP BY</code> would drop them unless it's a LEFT JOIN).</p>`}]}
+],
+aggregates:[
+  {n:"P3.1", tag:"GROUP BY + include empty", prompt:`<b>(Exam 1 #9)</b> List each department as: department id, department name, head's full name, number of employees. Sort largest-to-smallest by employee count, and <b>include departments with no employees</b> (count shown as 0).`,
+   sol:[
+     {code:`SELECT d.dept_id,
+       d.dept_name,
+       COALESCE(h.fname || ' ' || h.lname, 'N/A') AS head_full_name,
+       COUNT(e.emp_id) AS num_employees
+FROM Departments d
+LEFT JOIN Employees e ON e.dept_id = d.dept_id   -- count employees
+LEFT JOIN Employees h ON d.head_id = h.emp_id    -- the head
+GROUP BY d.dept_id, d.dept_name, h.fname, h.lname
+ORDER BY num_employees DESC;`},
+     {html:`<ul>
+       <li><b>LEFT JOIN</b> employees so empty departments survive; <code>COUNT(e.emp_id)</code> counts only real matches, giving 0 (never count <code>*</code> here, which would return 1 for an empty department).</li>
+       <li>A <b>second</b> self-join to <code>Employees h</code> resolves the head's name.</li>
+       <li>GROUP BY every non-aggregate column you select.</li></ul>`}]},
+  {n:"P3.2", tag:"HAVING", prompt:`<b>(Exam 2 #10)</b> Return <code>department_name, employees_no, max_salary</code> for every department whose <b>average salary is greater than 5000.00</b>.`,
+   sol:[
+     {code:`SELECT d.dept_name,
+       COUNT(e.emp_id) AS employees_no,
+       MAX(e.salary)   AS max_salary
+FROM Departments d
+JOIN Employees e ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING AVG(e.salary) > 5000.00;`},
+     {html:`<p><code>HAVING</code> filters <i>groups</i> by an aggregate (you can't put <code>AVG(...)</code> in <code>WHERE</code>). A plain <code>JOIN</code> is right here — a department with no employees has no average to exceed 5000. Group by the pk plus any selected name column.</p>`}]},
+  {n:"P3.3", tag:"UPDATE + aggregate subquery", prompt:`<b>(Exam 1 #10)</b> Increase salary by 5% for every employee working in a department that has fewer than 10 people.`,
+   sol:[
+     {code:`UPDATE Employees
+SET salary = salary * 1.05
+WHERE dept_id IN (
+  SELECT dept_id FROM Employees
+  GROUP BY dept_id
+  HAVING COUNT(*) < 10
+);`},
+     {html:`<p>The subquery produces the set of small departments; the outer <code>UPDATE</code> raises everyone in them. The subquery is evaluated first, so rows being updated don't change which departments qualify.</p>`}]},
+  {n:"P3.4", tag:"Top group (ties)", prompt:`Find the department with the highest total salary. Give the single-winner version and the version that returns <b>all</b> departments tied for the maximum.`,
+   sol:[
+     {code:`-- single winner:
+SELECT dept_id, SUM(salary) AS total
+FROM Employees
+GROUP BY dept_id
+ORDER BY total DESC
+LIMIT 1;
+
+-- all ties (aggregate on two separate levels):
+WITH s AS (
+  SELECT dept_id, SUM(salary) AS total
+  FROM Employees GROUP BY dept_id
+)
+SELECT * FROM s WHERE total = (SELECT MAX(total) FROM s);`},
+     {html:`<p><code>LIMIT 1</code> returns one winner (arbitrary among ties). For all ties, compute the per-group totals once (a CTE), then keep the rows equal to the max. Never write <code>MAX(SUM(...))</code> at one level — aggregates can't nest directly.</p>`}]}
+],
+routines:[
+  {n:"P4.1", tag:"Function + validation + exception", prompt:`<b>(Exam 2 #6)</b> Write <code>f_SetSalary(_emp_id BIGINT, _new_salary VARCHAR(20))</code> that sets the employee's salary. Handle an invalid employee id and an invalid (non-numeric) salary string. On success return the new salary; on any error return a negative value. (User input arrives as a string and must be validated.)`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_SetSalary(
+  _emp_id BIGINT, _new_salary VARCHAR(20))
+RETURNS DECIMAL(15,2) AS $$
+DECLARE _sal DECIMAL(15,2);
+BEGIN
+  -- 1. invalid employee id
+  IF _emp_id IS NULL
+     OR NOT EXISTS (SELECT 1 FROM Employees WHERE emp_id = _emp_id) THEN
+     RETURN -1.00;
+  END IF;
+
+  -- 2. validate the string by trying to cast it
+  BEGIN
+    _sal := _new_salary::DECIMAL(15,2);
+  EXCEPTION
+    WHEN invalid_text_representation THEN RETURN -2.00;  -- not a number
+    WHEN numeric_value_out_of_range  THEN RETURN -3.00;  -- too big
+  END;
+
+  IF _sal < 0 THEN RETURN -4.00; END IF;                 -- negative salary
+
+  UPDATE Employees SET salary = _sal WHERE emp_id = _emp_id;
+  RETURN _sal;                                            -- success
+END; $$ LANGUAGE plpgsql;
+
+SELECT f_SetSalary(5, '7250.50');   -- -> 7250.50
+SELECT f_SetSalary(5, 'abc');       -- -> -2.00`},
+     {html:`<p>The inner <code>BEGIN … EXCEPTION … END</code> catches the cast failure so the function can return a code instead of crashing — this is the kind of <b>exception handling the exam will ask about</b>. Each distinct failure gets its own negative code.</p>`}]},
+  {n:"P4.2", tag:"Function returning text + use", prompt:`Write <code>f_summary(_id INTEGER)</code> returning a one-line summary of a department — its name, employee count, and max/min salary — handling "department not found" and "no employees". Then use it to show a summary for every department.`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_summary(_id INTEGER)
+RETURNS VARCHAR(250) AS $$
+DECLARE _name VARCHAR(100); _n INTEGER;
+        _mx DECIMAL(15,2); _mn DECIMAL(15,2);
+BEGIN
+  SELECT dept_name INTO _name FROM Departments WHERE dept_id = _id;
+  IF _name IS NULL THEN RETURN 'Dept not found'; END IF;
+
+  SELECT COUNT(*), MAX(salary), MIN(salary)
+    INTO _n, _mx, _mn
+    FROM Employees WHERE dept_id = _id;
+
+  IF _n = 0 THEN RETURN 'No employees'; END IF;
+
+  RETURN 'Department ' || _id || ' - ' || _name ||
+         ' has ' || _n || ' employees, max ' || _mx ||
+         ', min ' || _mn;
+END; $$ LANGUAGE plpgsql;
+
+-- use the function to retrieve data:
+SELECT dept_id, f_summary(dept_id) AS summary
+FROM Departments
+ORDER BY dept_id;`},
+     {html:`<p><code>SELECT ... INTO</code> loads variables; a missing row leaves them NULL (checked with <code>IF _name IS NULL</code>). An aggregate without <code>GROUP BY</code> always returns one row, so the count/max/min query is safe. Calling <code>f_summary(dept_id)</code> inside a <code>SELECT</code> over <code>Departments</code> is the "use the function to retrieve data" part.</p>`}]},
+  {n:"P4.3", tag:"Function + arrays + BOOLEAN", prompt:`<b>(Exam 2 #11)</b> Write a function taking <code>_date DATE</code> and returning TRUE/FALSE: TRUE if the month/day is one of the national holidays (same every year). Use arrays.`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_is_holiday(_date DATE)
+RETURNS BOOLEAN AS $$
+DECLARE
+  _months INTEGER[] := ARRAY[1, 7, 11, 12];   -- Jan 1, Jul 4, Nov 11, Dec 25
+  _days   INTEGER[] := ARRAY[1, 4, 11, 25];
+  _m INTEGER := EXTRACT(MONTH FROM _date);
+  _d INTEGER := EXTRACT(DAY   FROM _date);
+  _i INTEGER;
+BEGIN
+  IF _date IS NULL THEN RETURN FALSE; END IF;
+  FOR _i IN 1 .. CARDINALITY(_months) LOOP
+    IF _months[_i] = _m AND _days[_i] = _d THEN
+       RETURN TRUE;
+    END IF;
+  END LOOP;
+  RETURN FALSE;
+END; $$ LANGUAGE plpgsql;
+
+SELECT f_is_holiday(DATE '2026-07-04');   -- TRUE
+SELECT f_is_holiday(DATE '2026-03-15');   -- FALSE`},
+     {html:`<p>Two <b>parallel arrays</b> — index <code>i</code> pairs a month with a day — are clearer than one array of composite values. Arrays are 1-based (<code>_months[_i]</code>), and <code>CARDINALITY</code> gives the length. <code>EXTRACT</code> pulls the month/day from the date so the year is ignored.</p>`}]},
+  {n:"P4.4", tag:"Procedure + OUT + CALL", prompt:`Write a stored procedure <code>sp_MoveEmployee(IN _emp_id, IN _dept_id, OUT _code, OUT _descr)</code> that moves an employee to a department, validating both ids, and show how to call it.`,
+   sol:[
+     {code:`CREATE OR REPLACE PROCEDURE sp_MoveEmployee(
+  IN _emp_id INTEGER, IN _dept_id INTEGER,
+  OUT _code INTEGER, OUT _descr VARCHAR(200)) AS $$
+BEGIN
+  IF _emp_id IS NULL
+     OR NOT EXISTS (SELECT 1 FROM Employees WHERE emp_id = _emp_id) THEN
+     _code := -1; _descr := 'Employee not found'; RETURN;
+  END IF;
+  IF _dept_id IS NULL
+     OR NOT EXISTS (SELECT 1 FROM Departments WHERE dept_id = _dept_id) THEN
+     _code := -2; _descr := 'Department not found'; RETURN;
+  END IF;
+
+  UPDATE Employees SET dept_id = _dept_id WHERE emp_id = _emp_id;
+  _code := 0; _descr := 'SUCCESS';
+END; $$ LANGUAGE plpgsql;
+
+CALL sp_MoveEmployee(5, 2, NULL, NULL);   -- OUT args are placeholders`},
+     {html:`<p>A <b>procedure</b> has no <code>RETURNS</code>; it reports results through <code>OUT</code> parameters and is invoked with <code>CALL</code> (<code>RETURN;</code> with no value just exits early). A <b>function</b> would instead declare <code>RETURNS</code> and be called inside a <code>SELECT</code>.</p>`}]}
+],
+triggers:[
+  {n:"P5.1", tag:"AFTER trigger", prompt:`<b>(HW4)</b> Create an INSERT/UPDATE row trigger on <code>Departments</code> so that the employee whose <code>emp_id</code> equals the department's <code>head_id</code> gets their <code>dept_id</code> set to the department they now head — i.e. the trigger updates the matching <code>Employees</code> row.`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_tr_sync_head_dept()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.head_id IS NOT NULL THEN
+     UPDATE Employees
+     SET dept_id = NEW.dept_id
+     WHERE emp_id = NEW.head_id;
+  END IF;
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tr_sync_head_dept
+  AFTER INSERT OR UPDATE ON Departments
+  FOR EACH ROW
+  WHEN (NEW.head_id IS NOT NULL)
+  EXECUTE FUNCTION f_tr_sync_head_dept();`},
+     {html:`<ul>
+       <li><b>AFTER</b>, because the trigger changes a <i>different</i> table (<code>Employees</code>) once the department row is settled — the return value is ignored for AFTER triggers (<code>RETURN NEW</code> by convention).</li>
+       <li><code>NEW.head_id</code> / <code>NEW.dept_id</code> are the incoming department values. The optional <code>WHEN (NEW.head_id IS NOT NULL)</code> skips firing when there's no head.</li>
+       <li>Test: insert/update a department's <code>head_id</code>, then <code>SELECT</code> that employee to see <code>dept_id</code> changed.</li></ul>`}]},
+  {n:"P5.2", tag:"BEFORE trigger + RAISE EXCEPTION", prompt:`Create a BEFORE INSERT/UPDATE trigger on <code>Employees</code> that rejects a row whose manager is in a different department (a cross-table rule a CHECK can't express). Raise an exception on violation.`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_tr_mgr_same_dept()
+RETURNS TRIGGER AS $$
+DECLARE _mgr_dept INTEGER;
+BEGIN
+  IF NEW.manager_id IS NULL THEN RETURN NEW; END IF;   -- no manager, ok
+
+  SELECT dept_id INTO _mgr_dept
+  FROM Employees WHERE emp_id = NEW.manager_id;
+
+  IF _mgr_dept IS DISTINCT FROM NEW.dept_id THEN
+     RAISE EXCEPTION 'Manager % is not in department %',
+       NEW.manager_id, NEW.dept_id;
+  END IF;
+
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tr_mgr_same_dept
+  BEFORE INSERT OR UPDATE ON Employees
+  FOR EACH ROW EXECUTE FUNCTION f_tr_mgr_same_dept();`},
+     {html:`<ul>
+       <li>A <b>CHECK can only see one row's columns</b>, so a rule that looks up the manager's department needs a trigger (plus the FK).</li>
+       <li><b>BEFORE</b> row trigger: <code>RETURN NEW</code> lets the insert/update proceed, <code>RAISE EXCEPTION</code> aborts the whole statement, <code>RETURN NULL</code> would silently skip the row.</li>
+       <li><code>IS DISTINCT FROM</code> is the NULL-safe "not equal".</li></ul>`}]},
+  {n:"P5.3", tag:"BEFORE transform trigger", prompt:`Create a trigger that normalizes data before it is stored: upper-case and trim the <code>title</code> column of a <code>Positions</code> table on insert and (only when it actually changes) on update.`,
+   sol:[
+     {code:`CREATE OR REPLACE FUNCTION f_tr_title() RETURNS TRIGGER AS $$
+BEGIN
+  NEW.title := UPPER(TRIM(NEW.title));   -- edit NEW before it is written
+  RETURN NEW;
+END; $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tr_title_ins
+  BEFORE INSERT ON Positions
+  FOR EACH ROW EXECUTE FUNCTION f_tr_title();
+
+CREATE TRIGGER tr_title_upd
+  BEFORE UPDATE ON Positions
+  FOR EACH ROW
+  WHEN (NEW.title IS DISTINCT FROM OLD.title)
+  EXECUTE FUNCTION f_tr_title();`},
+     {html:`<p>A <b>BEFORE</b> trigger can modify <code>NEW</code> and the changed value is what gets stored (AFTER is too late for that). The <code>WHEN</code> clause on the update trigger avoids re-processing rows whose title didn't change. <code>OLD</code> exists for UPDATE and DELETE only.</p>`}]},
+  {n:"P5.4", tag:"Transaction · COMMIT / ROLLBACK", prompt:`Transfer 500 from account 1001 to account 2001 atomically. Show the plain SQL transaction, and a validated PL/pgSQL version that rolls back automatically on any error (insufficient funds, bad account).`,
+   sol:[
+     {code:`-- Plain SQL transaction (all-or-nothing):
+BEGIN;
+  UPDATE Accounts SET balance = balance - 500 WHERE acc_no = 1001;
+  UPDATE Accounts SET balance = balance + 500 WHERE acc_no = 2001;
+COMMIT;        -- only if both succeeded; otherwise ROLLBACK;`},
+     {code:`-- Validated version with exception handling:
+DO $$
+DECLARE _bal DECIMAL(19,2);
+BEGIN
+  UPDATE Accounts SET balance = balance - 500
+  WHERE acc_no = 1001 AND balance >= 500
+  RETURNING balance INTO _bal;
+  IF _bal IS NULL THEN
+     RAISE EXCEPTION 'Insufficient funds or bad source account';
+  END IF;
+
+  UPDATE Accounts SET balance = balance + 500
+  WHERE acc_no = 2001;
+  IF NOT FOUND THEN
+     RAISE EXCEPTION 'Destination account not found';
+  END IF;
+EXCEPTION
+  WHEN OTHERS THEN
+     RAISE INFO 'Transfer cancelled: %', SQLERRM;  -- changes rolled back
+END; $$ LANGUAGE plpgsql;`},
+     {html:`<ul>
+       <li><b>ACID:</b> both updates commit together or not at all. A SQL error aborts the transaction; <code>ROLLBACK</code> undoes it.</li>
+       <li>In the <code>DO</code> block, the <code>BEGIN … EXCEPTION … END</code> <b>automatically rolls back its own database changes</b> before running the handler — so the debit is undone if the credit fails.</li>
+       <li><b>Zero rows is not an error</b>: a debit that matched nobody doesn't raise — validate with <code>RETURNING ... INTO</code> / <code>FOUND</code> and raise yourself.</li></ul>`}]},
+  {n:"P5.5", tag:"Atomic multi-update", prompt:`<b>(Exam 2 #9)</b> Policy: a department head must belong to that department. Given an employee id and a department id, (1) set the department's <code>head_id</code> and (2) set that employee's <code>dept_id</code> — as one operation. If anything fails, nothing changes.`,
+   sol:[
+     {code:`DO $$
+DECLARE _emp INTEGER := 5;    -- given up front
+        _dep INTEGER := 2;
+BEGIN
+  UPDATE Departments SET head_id = _emp WHERE dept_id = _dep;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Department % not found', _dep; END IF;
+
+  UPDATE Employees SET dept_id = _dep WHERE emp_id = _emp;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Employee % not found', _emp; END IF;
+EXCEPTION
+  WHEN OTHERS THEN
+     RAISE INFO 'Reassignment cancelled: %', SQLERRM;  -- both updates undone
+END; $$ LANGUAGE plpgsql;`},
+     {html:`<p>Both updates live in one block, so any <code>RAISE EXCEPTION</code> (or a FK/constraint error) rolls back <b>both</b> — the all-or-nothing requirement. <code>IF NOT FOUND</code> turns a "matched zero rows" into a real error. A reusable version wraps the same body in a <code>PROCEDURE</code> taking <code>_emp</code> and <code>_dep</code> as parameters.</p>`}]},
+  {n:"P5.6", tag:"Exceptions · named handlers", prompt:`Show how to catch specific exceptions when converting a user-supplied text value to a number inside a function — distinguishing "not a number" from "out of range", with a catch-all fallback.`,
+   sol:[
+     {code:`-- inside a function returning DECIMAL:
+DECLARE _val DECIMAL(10,2); _txt TEXT := '12.5x';
+BEGIN
+  _val := _txt::DECIMAL(10,2);
+  RETURN _val;
+EXCEPTION
+  WHEN invalid_text_representation THEN RETURN -1.00;  -- e.g. '12.5x'
+  WHEN numeric_value_out_of_range  THEN RETURN -2.00;  -- e.g. '9e99'
+  WHEN OTHERS THEN
+     RAISE INFO 'Unexpected: % (SQLSTATE %)', SQLERRM, SQLSTATE;
+     RETURN -9.00;
+END;`},
+     {html:`<ul>
+       <li>Name the exception <b>conditions</b> you expect (<code>invalid_text_representation</code>, <code>numeric_value_out_of_range</code>, <code>division_by_zero</code>, <code>unique_violation</code>, <code>foreign_key_violation</code>, <code>not_null_violation</code> …).</li>
+       <li><code>WHEN OTHERS</code> is the catch-all; <code>SQLERRM</code> is the message, <code>SQLSTATE</code> the 5-char error code.</li>
+       <li>Entering the <code>EXCEPTION</code> block rolls back whatever the block changed, then runs the matching handler.</li></ul>`}]}
+]
+};
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const store=(()=>{try{const t="__t";localStorage.setItem(t,"1");localStorage.removeItem(t);return localStorage;}catch(e){return null;}})();
+let seen={}; try{ if(store) seen=JSON.parse(store.getItem("db-seen")||"{}"); }catch(e){ seen={}; }
+let flags={}; try{ if(store) flags=JSON.parse(store.getItem("db-flags")||"{}"); }catch(e){ flags={}; }
+function saveSeen(){ try{ store && store.setItem("db-seen", JSON.stringify(seen)); }catch(e){} }
+function saveFlags(){ try{ store && store.setItem("db-flags", JSON.stringify(flags)); }catch(e){} }
+
+const examEl=document.getElementById("exam"), gnav=document.getElementById("gnav"),
+      gbody=document.getElementById("gbody"), gtitle=document.getElementById("gtitle");
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let activePart=null, cramPinned=false, curFilter="all";
+
+function pid(sec,i){ return sec+"-"+i; }
+function renderBlocks(blocks){
+  return (blocks||[]).map(b=>{
+    if(b.code!==undefined){ const pre=document.createElement("pre"); pre.className="codeblk"; pre.textContent=b.code; return pre.outerHTML; }
+    return b.html||"";
+  }).join("");
+}
+
+const CRAM_HTML=`<div class="cram">
+<h5>The 5 problems</h5>
+<ul>
+<li><b>P1 Tables (3NF):</b> PK = NOT NULL + UNIQUE; FK types match; circular FK → create, then <code>ALTER ADD FOREIGN KEY</code>; <code>CHECK</code> / <code>UNIQUE(a,b)</code>.</li>
+<li><b>P2 Retrieval:</b> <code>JOIN</code> / <code>LEFT JOIN</code> (+ self join for manager/head), subqueries, <code>UNION</code> / <code>UNION ALL</code>.</li>
+<li><b>P3 Aggregates:</b> <code>GROUP BY</code> all non-aggregates; <code>WHERE</code> rows, <code>HAVING</code> groups; LEFT JOIN + <code>COUNT(pk)</code> for empties.</li>
+<li><b>P4 Functions/Procs:</b> function <code>RETURNS</code> + <code>SELECT</code>; procedure <code>OUT</code> + <code>CALL</code>.</li>
+<li><b>P5 Triggers/Tx:</b> <code>RETURNS TRIGGER</code> + <code>CREATE TRIGGER</code>; <code>BEGIN/COMMIT/ROLLBACK</code>; <b>EXCEPTION</b> blocks.</li>
+</ul>
+<h5>Traps that lose points</h5>
+<ul>
+<li><code>x IS NULL</code>, never <code>x = NULL</code>. <code>NOT IN (subquery)</code> breaks on a NULL → use <code>NOT EXISTS</code>.</li>
+<li><code>WHERE</code> before grouping; <code>HAVING</code> after. "Include empty" → LEFT JOIN + <code>COUNT(col)</code> (not <code>COUNT(*)</code>).</li>
+<li>Set ops: same column count/order + compatible types; one <code>ORDER BY</code> at the end.</li>
+<li>Zero rows is <b>not</b> an SQL error — check <code>FOUND</code> / <code>RETURNING ... INTO</code>.</li>
+<li>A <code>CHECK</code> can't query another table — cross-table rule needs a <b>trigger</b>.</li>
+</ul>
+<h5>PL/pgSQL skeleton</h5>
+<ul>
+<li>Assign with <code>:=</code>. Close <code>$$</code>, <code>END IF;</code>, <code>END LOOP;</code>, <code>END;</code>, <code>LANGUAGE plpgsql</code>.</li>
+<li><code>SELECT ... INTO v</code>; no row → NULL. <code>RAISE INFO</code> reports, <code>RAISE EXCEPTION</code> aborts; <code>SQLERRM</code>/<code>SQLSTATE</code>.</li>
+<li>Trigger rows: INSERT→<code>NEW</code>, UPDATE→<code>OLD</code>+<code>NEW</code>, DELETE→<code>OLD</code>. BEFORE <code>RETURN NEW</code>/<code>NULL</code>; AFTER return ignored.</li>
+<li>Exception block auto-rolls-back its own changes. Functions can't <code>COMMIT</code>/<code>ROLLBACK</code>.</li>
+</ul>
+</div>`;
+
+/* ---- build problems ---- */
+function buildExam(){
+  examEl.innerHTML="";
+  SECTIONS.forEach((sec,si)=>{
+    const hue=`var(--t${si%6})`;
+    const ph=document.createElement("div");
+    ph.className="part-head"; ph.id="part-"+sec.id; ph.style.setProperty("--hue",hue);
+    const probN=(PROBLEMS[sec.id]||[]).length;
+    ph.innerHTML=`<div class="part-kicker">${sec.tag}</div><h2>${sec.title}</h2><p>${probN} practice problem${probN===1?'':'s'} — write your answer, then reveal the worked solution. Full syntax for this topic is in the reference panel.</p>`;
+    examEl.appendChild(ph);
+
+    (PROBLEMS[sec.id]||[]).forEach((p,i)=>{
+      const id=pid(sec.id,i);
+      const item=document.createElement("div");
+      item.className="qitem"+(seen[id]?" seen":""); item.id="q-"+id; item.dataset.sec=sec.id; item.style.setProperty("--hue",hue);
+      const on=flags[id]?" on":"";
+      item.innerHTML=`<div class="qbadge">${p.n}</div>
+        <div class="qbody">
+          <div class="qmeta"><span class="qtype">${p.tag}</span><span class="seen-badge">✓ Solution viewed</span><button class="star${on}" data-id="${id}" type="button" title="Flag for review" aria-label="Flag for review">★</button></div>
+          <div class="qtext">${p.prompt}</div>
+          <div class="prow">
+            <button class="pbtn" data-act="scratch" data-id="${id}" type="button">✎ Write answer</button>
+            <button class="pbtn primary" data-act="sol" data-id="${id}" type="button">Show solution</button>
+          </div>
+          <div class="scratch"><textarea id="ta-${id}" spellcheck="false" placeholder="-- Write your SQL / PL/pgSQL here. Saved in this browser."></textarea><div class="shint">Saved locally as you type.</div></div>
+          <div class="solution"><div class="sol-lbl">Worked solution</div>${renderBlocks(p.sol)}</div>
+        </div>`;
+      examEl.appendChild(item);
+      const ta=item.querySelector("textarea");
+      try{ if(store){ const v=store.getItem("db-scratch-"+id); if(v){ ta.value=v; } } }catch(e){}
+      ta.addEventListener("input",()=>{ try{ store && store.setItem("db-scratch-"+id, ta.value); }catch(e){} });
+    });
+  });
+}
+buildExam();
+
+function getP(secId,i){ return PROBLEMS[secId][i]; }
+function parseId(id){ const k=id.lastIndexOf("-"); return [id.slice(0,k), +id.slice(k+1)]; }
+
+examEl.addEventListener("click",(ev)=>{
+  const star=ev.target.closest(".star");
+  if(star){ const id=star.dataset.id; if(flags[id]){delete flags[id];star.classList.remove("on");}else{flags[id]=1;star.classList.add("on");} saveFlags(); if(curFilter==="starred") applyFilter(); updateCount(); return; }
+  const btn=ev.target.closest(".pbtn");
+  if(!btn) return;
+  const id=btn.dataset.id, act=btn.dataset.act;
+  const item=document.getElementById("q-"+id);
+  if(act==="scratch"){
+    const open=item.classList.toggle("scratch-open");
+    btn.textContent = open ? "✎ Hide answer" : "✎ Write answer";
+    if(open){ const ta=item.querySelector("textarea"); if(ta) ta.focus(); }
+  } else if(act==="sol"){
+    const open=item.classList.toggle("sol-open");
+    btn.textContent = open ? "Hide solution" : "Show solution";
+    if(open && !seen[id]){ seen[id]=1; item.classList.add("seen"); saveSeen(); refreshOverall(); updateCount(); }
+  }
+});
+
+/* ---- progress / filter ---- */
+function allIds(){ const a=[]; SECTIONS.forEach(s=>(PROBLEMS[s.id]||[]).forEach((_,i)=>a.push(pid(s.id,i)))); return a; }
+function stats(){ const ids=allIds(); let v=0; ids.forEach(id=>{ if(seen[id]) v++; }); let f=0; Object.keys(flags).forEach(k=>{if(flags[k])f++;}); return {total:ids.length, viewed:v, flagged:f}; }
+function refreshOverall(){
+  const s=stats();
+  document.getElementById("overallBar").style.width=(s.total?Math.round(100*s.viewed/s.total):0)+"%";
+  document.getElementById("overallPct").textContent=(s.total?Math.round(100*s.viewed/s.total):0)+"%";
+  document.getElementById("overallCount").textContent=`${s.viewed} / ${s.total}`;
+  document.getElementById("flagCount").textContent=`${s.flagged} ★`;
+}
+function applyFilter(mode){
+  if(mode) curFilter=mode;
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.toggle("active",b.dataset.f===curFilter));
+  let visible=0;
+  SECTIONS.forEach(sec=>{
+    let any=false;
+    (PROBLEMS[sec.id]||[]).forEach((p,i)=>{
+      const id=pid(sec.id,i); const el=document.getElementById("q-"+id);
+      let show;
+      if(curFilter==="all") show=true;
+      else if(curFilter==="unseen") show=!seen[id];
+      else show=!!flags[id];
+      el.classList.toggle("hide",!show);
+      if(show){visible++;any=true;}
+    });
+    document.getElementById("part-"+sec.id).classList.toggle("hide",!any);
+  });
+  const es=document.getElementById("emptyState");
+  if(visible===0 && curFilter!=="all"){ es.hidden=false;
+    es.textContent = curFilter==="unseen" ? "You've viewed every solution. Switch to All to re-read, or ★ Review your flagged ones."
+      : "Nothing flagged yet — tap the ★ on a problem to add it to your review list.";
+  } else es.hidden=true;
+  updateCount(visible);
+}
+function updateCount(vis){
+  if(vis===undefined) vis=document.querySelectorAll(".qitem:not(.hide)").length;
+  const s=stats();
+  document.getElementById("fcount").textContent=`${vis} shown · ${s.viewed}/${s.total} solved`;
+}
+document.querySelectorAll(".fbtn").forEach(b=>b.addEventListener("click",()=>{ applyFilter(b.dataset.f); window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); }));
+
+const toggleAllBtn=document.getElementById("toggleAll");
+let allOpen=false;
+toggleAllBtn.addEventListener("click",()=>{
+  allOpen=!allOpen;
+  document.querySelectorAll(".qitem:not(.hide)").forEach(item=>{
+    const id=item.id.slice(2); const btn=item.querySelector('.pbtn[data-act="sol"]');
+    item.classList.toggle("sol-open",allOpen);
+    if(btn) btn.textContent=allOpen?"Hide solution":"Show solution";
+    if(allOpen && !seen[id]){ seen[id]=1; item.classList.add("seen"); }
+  });
+  if(allOpen){ saveSeen(); refreshOverall(); }
+  toggleAllBtn.textContent=allOpen?"Collapse all":"Expand all";
+  updateCount();
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(!confirm("Reset progress? This clears viewed-solution marks, ★ flags, and your scratch answers in this browser.")) return;
+  seen={}; flags={}; saveSeen(); saveFlags();
+  try{ if(store){ allIds().forEach(id=>store.removeItem("db-scratch-"+id)); } }catch(e){}
+  buildExam(); refreshOverall(); applyFilter("all");
+  allOpen=false; toggleAllBtn.textContent="Expand all";
+  window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
+});
+
+/* ---- reference panel ---- */
+const cramChip=document.createElement("button");
+cramChip.className="gchip cramchip"; cramChip.id="gchip-cram"; cramChip.type="button";
+cramChip.innerHTML=`<span class="gdot"></span>⚡ Cram Sheet`;
+cramChip.addEventListener("click",()=>showCram());
+gnav.appendChild(cramChip);
+SECTIONS.forEach((sec,si)=>{
+  const chip=document.createElement("button");
+  chip.className="gchip"; chip.id="gchip-"+sec.id; chip.type="button"; chip.style.setProperty("--gh",`var(--t${si%6})`);
+  chip.innerHTML=`<span class="gdot"></span>${sec.short}`;
+  chip.addEventListener("click",()=>setActivePart(sec.id,true));
+  gnav.appendChild(chip);
+});
+function renderGuideBody(secId){
+  const si=SECTIONS.findIndex(s=>s.id===secId);
+  gbody.style.setProperty("--gh",`var(--t${si%6})`);
+  gbody.innerHTML=SECTIONS[si].notes.map((n,i)=>`<div class="note"><h4><span class="n">${String(i+1).padStart(2,"0")}</span>${n.h}</h4>${renderBlocks(n.blocks)}</div>`).join("");
+  gbody.scrollTop=0;
+}
+function showCram(){
+  cramPinned=true; activePart=null;
+  gtitle.textContent="Cram Sheet — Final";
+  gbody.style.setProperty("--gh","var(--accent)");
+  document.querySelectorAll(".gchip").forEach(c=>c.classList.remove("active"));
+  cramChip.classList.add("active");
+  gbody.innerHTML=CRAM_HTML; gbody.scrollTop=0;
+  try{ store && store.setItem("db-part","cram"); }catch(e){}
+}
+function setActivePart(secId, fromClick){
+  if(fromClick) cramPinned=false;
+  if(activePart===secId && !fromClick) return;
+  const changed=activePart!==secId; activePart=secId;
+  const si=SECTIONS.findIndex(s=>s.id===secId);
+  gtitle.textContent=SECTIONS[si].title;
+  document.querySelectorAll(".gchip").forEach(c=>c.classList.remove("active"));
+  const chip=document.getElementById("gchip-"+secId);
+  if(chip){ chip.classList.add("active"); chip.scrollIntoView({block:"nearest",inline:"center"}); }
+  if(changed) renderGuideBody(secId);
+  try{ store && store.setItem("db-part",secId); }catch(e){}
+  if(fromClick){ document.getElementById("part-"+secId).scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:"start"}); if(matchMedia('(max-width:1024px)').matches) setGuideOpen(false); }
+}
+let ticking=false;
+function onScroll(){
+  if(ticking) return; ticking=true;
+  requestAnimationFrame(()=>{ ticking=false;
+    if(cramPinned) return;
+    let cur=SECTIONS[0].id;
+    for(const s of SECTIONS){ const el=document.getElementById("part-"+s.id); if(el.classList.contains("hide")) continue; if(el.getBoundingClientRect().top<=150) cur=s.id; else break; }
+    if(cur!==activePart) setActivePart(cur,false);
+  });
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+
+/* ---- panel show/hide + mobile drawer + theme ---- */
+const guideToggle=document.getElementById("guideToggle"), guideClose=document.getElementById("guideClose"), scrim=document.getElementById("scrim");
+const isDesktop=()=>matchMedia('(min-width:1025px)').matches;
+function setGuideOpen(open){ document.body.classList.toggle("guide-open",open); }
+function setGuideCollapsed(c){ document.body.classList.toggle("guide-collapsed",c); try{ store && store.setItem("db-guide", c?"hidden":"shown"); }catch(e){} }
+guideToggle.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(false); else setGuideOpen(true); });
+guideClose.addEventListener("click",()=>{ if(isDesktop()) setGuideCollapsed(true); else setGuideOpen(false); });
+scrim.addEventListener("click",()=>setGuideOpen(false));
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") setGuideOpen(false); });
+try{ if(store && store.getItem("db-guide")==="hidden") document.body.classList.add("guide-collapsed"); }catch(e){}
+
+const root=document.documentElement, tb=document.getElementById("themeBtn"), ti=document.getElementById("themeIcon"), tl=document.getElementById("themeLabel");
+function applyTheme(t){ if(t==="system"){root.removeAttribute("data-theme");ti.textContent="◐";tl.textContent="Auto";}else{root.setAttribute("data-theme",t);ti.textContent=t==="dark"?"☾":"☀";tl.textContent=t==="dark"?"Dark":"Light";} try{store&&store.setItem("db-theme",t);}catch(e){} }
+let curTheme="system"; try{ if(store) curTheme=store.getItem("db-theme")||"system"; }catch(e){}
+applyTheme(curTheme);
+tb.addEventListener("click",()=>{ curTheme=curTheme==="system"?"light":curTheme==="light"?"dark":"system"; applyTheme(curTheme); });
+
+/* ---- init ---- */
+refreshOverall(); applyFilter("all");
+let initPart=null; try{ initPart=store&&store.getItem("db-part"); }catch(e){}
+if(initPart==="cram"||!initPart) showCram();
+else if(SECTIONS.some(s=>s.id===initPart)) setActivePart(initPart,false);
+else showCram();
+</script>
+</body>
+</html>
